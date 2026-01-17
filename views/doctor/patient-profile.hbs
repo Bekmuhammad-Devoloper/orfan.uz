@@ -1,0 +1,910 @@
+{{> doctor-sidebar activePage="patients"}}
+
+<div class="main-content">
+    {{> alerts}}
+
+    <!-- Bemor ma'lumotlari -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center"
+            style="border-radius: 12px 12px 0 0;">
+            <h5 class="m-0 text-white">
+                <i class="bi bi-person-fill me-2"></i>
+                {{#if user.can_view_patients}}{{patient.name}}{{else}}Bemor{{/if}}
+                <span class="badge bg-white text-primary ms-2">{{patient.patient_code}}</span>
+            </h5>
+            <a href="/doctor/patients" class="btn btn-light btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Orqaga
+            </a>
+        </div>
+        <div class="card-body">
+            {{#if user.can_view_patients}}
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <small class="text-muted d-block">PNFL</small>
+                        <strong class="fs-5">{{patient.child_pnfl}}</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Jinsi</small>
+                        <strong>{{getSex patient.sex}}</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Yoshi</small>
+                        <strong>{{patient.age}} yosh</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Tug'ilgan sana</small>
+                        <strong>{{formatDate patient.birthday}}</strong>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Viloyat</small>
+                        <strong>{{getRegionName patient.region}}</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Tuman</small>
+                        <strong>{{patient.district}}</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Manzil</small>
+                        <strong>{{patient.full_address}}</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Telefon</small>
+                        <strong>{{patient.phone_number}}</strong>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Ona</small>
+                        <strong>{{patient.mother_name}}</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Ota</small>
+                        <strong>{{patient.father_name}}</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Qarindosh nikoh</small>
+                        <strong>{{ternary patient.related_marriage "Ha" "Yo'q"}}</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Ro'yxatga olingan</small>
+                        <strong>{{formatDate patient.patient_add_date}}</strong>
+                    </div>
+                </div>
+            </div>
+            {{else}}
+            <div class="alert alert-warning mb-0">
+                <i class="bi bi-info-circle me-2"></i>
+                Bemor shaxsiy ma'lumotlarini ko'rish uchun ruxsat yo'q. Faqat med karta kodi va tashxislar ko'rinadi.
+            </div>
+            {{/if}}
+        </div>
+    </div>
+
+    <!-- Birinchi va Oxirgi testlar taqqoslash -->
+    {{#if firstDiagnosis}}
+    <div class="row g-4 mb-4">
+        <!-- Birinchi kelgan -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-info text-white">
+                    <h6 class="m-0 text-white"><i class="bi bi-1-circle me-2"></i>Birinchi kelgandagi testlar</h6>
+                    <small>{{formatDate firstDiagnosis.created_at}}</small>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded">
+                                <small class="text-muted d-block">Vazn</small>
+                                <strong class="fs-4 text-primary">{{firstDiagnosis.ogirligi}}</strong> <small>kg</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded">
+                                <small class="text-muted d-block">Bo'y</small>
+                                <strong class="fs-4 text-primary">{{firstDiagnosis.boyi}}</strong> <small>sm</small>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">Spirometriya</small>
+                            <strong>{{firstDiagnosis.spirometriya}}</strong>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">IRT</small>
+                            <strong>{{firstDiagnosis.irt}}</strong>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">Sweat test</small>
+                            <strong>{{firstDiagnosis.sweat_test}}</strong>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">Genetik test</small>
+                            <strong>{{firstDiagnosis.genetik_test}}</strong>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">Tashxis</small>
+                            <strong>{{firstDiagnosis.tashxis}}</strong>
+                        </div>
+                        {{#if firstDiagnosis.analyses.length}}
+                        <div class="col-12 mt-2">
+                            <small class="text-muted d-block mb-2"><i class="bi bi-clipboard2-pulse me-1"></i>Analizlar:</small>
+                            {{#each firstDiagnosis.analyses}}
+                            <div class="card card-body p-2 mb-2 bg-light">
+                                <div class="d-flex align-items-center mb-1">
+                                    <span class="badge bg-{{analysisColor this.type}} me-2">
+                                        {{analysisIcon this.type}} {{analysisName this.type}}
+                                    </span>
+                                    <strong style="font-size:12px;">{{this.name}}</strong>
+                                </div>
+                                <div class="small">
+                                    {{#each this.results}}
+                                    <span class="d-inline-block me-2 mb-1 px-2 py-1 bg-white rounded" style="font-size:11px;">
+                                        <span class="text-muted">{{this.parameter}}:</span> 
+                                        <strong class="text-primary">{{this.value}}</strong>
+                                        {{#if this.unit}}<small class="text-muted">{{this.unit}}</small>{{/if}}
+                                    </span>
+                                    {{/each}}
+                                </div>
+                                {{#if this.conclusion}}<small class="text-success"><i class="bi bi-check-circle me-1"></i>{{this.conclusion}}</small>{{/if}}
+                            </div>
+                            {{/each}}
+                        </div>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Oxirgi kelgan -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h6 class="m-0 text-white"><i class="bi bi-arrow-repeat me-2"></i>Oxirgi kelgandagi testlar</h6>
+                    <small>{{formatDate lastDiagnosis.created_at}}</small>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded">
+                                <small class="text-muted d-block">Vazn</small>
+                                <strong class="fs-4 text-success">{{lastDiagnosis.ogirligi}}</strong> <small>kg</small>
+                                {{#compare lastDiagnosis.ogirligi ">" firstDiagnosis.ogirligi}}
+                                <span class="badge bg-success ms-1"><i class="bi bi-arrow-up"></i></span>
+                                {{/compare}}
+                                {{#compare lastDiagnosis.ogirligi "<" firstDiagnosis.ogirligi}} <span
+                                    class="badge bg-danger ms-1"><i class="bi bi-arrow-down"></i></span>
+                                    {{/compare}}
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded">
+                                <small class="text-muted d-block">Bo'y</small>
+                                <strong class="fs-4 text-success">{{lastDiagnosis.boyi}}</strong> <small>sm</small>
+                                {{#compare lastDiagnosis.boyi ">" firstDiagnosis.boyi}}
+                                <span class="badge bg-success ms-1"><i class="bi bi-arrow-up"></i></span>
+                                {{/compare}}
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">Spirometriya</small>
+                            <strong>{{lastDiagnosis.spirometriya}}</strong>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">IRT</small>
+                            <strong>{{lastDiagnosis.irt}}</strong>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">Sweat test</small>
+                            <strong>{{lastDiagnosis.sweat_test}}</strong>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">Genetik test</small>
+                            <strong>{{lastDiagnosis.genetik_test}}</strong>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">Tashxis</small>
+                            <strong>{{lastDiagnosis.tashxis}}</strong>
+                        </div>
+                        {{#if lastDiagnosis.analyses.length}}
+                        <div class="col-12 mt-2">
+                            <small class="text-muted d-block mb-2"><i class="bi bi-clipboard2-pulse me-1"></i>Analizlar:</small>
+                            {{#each lastDiagnosis.analyses}}
+                            <div class="card card-body p-2 mb-2 bg-light">
+                                <div class="d-flex align-items-center mb-1">
+                                    <span class="badge bg-{{analysisColor this.type}} me-2">
+                                        {{analysisIcon this.type}} {{analysisName this.type}}
+                                    </span>
+                                    <strong style="font-size:12px;">{{this.name}}</strong>
+                                </div>
+                                <div class="small">
+                                    {{#each this.results}}
+                                    <span class="d-inline-block me-2 mb-1 px-2 py-1 bg-white rounded" style="font-size:11px;">
+                                        <span class="text-muted">{{this.parameter}}:</span> 
+                                        <strong class="text-success">{{this.value}}</strong>
+                                        {{#if this.unit}}<small class="text-muted">{{this.unit}}</small>{{/if}}
+                                    </span>
+                                    {{/each}}
+                                </div>
+                                {{#if this.conclusion}}<small class="text-success"><i class="bi bi-check-circle me-1"></i>{{this.conclusion}}</small>{{/if}}
+                            </div>
+                            {{/each}}
+                        </div>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{/if}}
+
+    <!-- Barcha tashxislar tarixi -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h6 class="m-0"><i class="bi bi-clipboard2-pulse me-2"></i>Kasallik tarixi ({{length allDiagnoses}} ta)</h6>
+            <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#addDiagnosisForPatientModal">
+                <i class="bi bi-plus-lg me-1"></i>Tashxis qo'shish
+            </button>
+        </div>
+        <div class="card-body p-0">
+            {{#if allDiagnoses.length}}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sana</th>
+                            <th>Shifokor</th>
+                            <th>Tashxis</th>
+                            <th>Vazn/Bo'y</th>
+                            <th>Davolash</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each allDiagnoses}}
+                        <tr style="cursor:pointer;" onclick="showDiagnosisDetail({{@index}})">
+                            <td><span class="badge bg-light text-dark">{{formatDate this.created_at}}</span></td>
+                            <td class="text-primary fw-semibold">{{this.doctor.name}}</td>
+                            <td>{{this.tashxis}}</td>
+                            <td><strong>{{this.ogirligi}}</strong> kg / <strong>{{this.boyi}}</strong> sm</td>
+                            <td>{{this.davolash}}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation(); showDiagnosisDetail({{@index}})">
+                                    <i class="bi bi-eye"></i> Ko'rish
+                                </button>
+                            </td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+            {{else}}
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-clipboard-x fs-1 d-block mb-2 opacity-25"></i>
+                Hali tashxis qo'yilmagan
+            </div>
+            {{/if}}
+        </div>
+    </div>
+
+    <!-- Dori tarqatish tarixi -->
+    {{#if distributions.length}}
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-light">
+            <h6 class="m-0"><i class="bi bi-box-seam me-2"></i>Olgan dori va oziq-ovqatlar</h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sana</th>
+                            <th>Turi</th>
+                            <th>Mahsulotlar</th>
+                            <th>Bergan</th>
+                            <th>Izoh</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each distributions}}
+                        <tr>
+                            <td>{{formatDate this.created_at}}</td>
+                            <td>
+                                <span class="badge {{#eq this.type 'drug'}}bg-primary{{else}}bg-success{{/eq}}">
+                                    {{#eq this.type 'drug'}}Dori{{else}}Oziq-ovqat{{/eq}}
+                                </span>
+                            </td>
+                            <td>
+                                {{#each this.items}}
+                                <span class="badge bg-light text-dark me-1">{{this.name}} ({{this.quantity}}
+                                    {{this.unit}})</span>
+                                {{/each}}
+                            </td>
+                            <td>{{this.givenBy.name}}</td>
+                            <td><small class="text-muted">{{this.comment}}</small></td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {{/if}}
+</div>
+
+<!-- Tashxis qo'shish Modal (shu bemor uchun) -->
+<div class="modal fade" id="addDiagnosisForPatientModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white" style="border-radius: 24px 24px 0 0;">
+                <h5 class="modal-title fw-bold"><i class="bi bi-clipboard2-plus-fill me-2"></i>{{patient.name}} uchun
+                    tashxis</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form method="POST" action="/doctor/diagnosis/add">
+                    <input type="hidden" name="patient_id" value="{{patient._id}}">
+                    <div class="row g-4">
+                        <div class="col-lg-4">
+                            <h6 class="text-success fw-bold mb-3 pb-2 border-bottom"><i
+                                    class="bi bi-person me-2"></i>Bemor: {{patient.name}}</h6>
+                            <div class="alert alert-info py-2">
+                                <small><i class="bi bi-info-circle me-1"></i>Yoshi: <strong>{{patient.age}}</strong>
+                                    yosh</small>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <div class="form-floating"><input type="number" step="0.01" class="form-control"
+                                            name="ogirligi" required><label>Vazn (kg) *</label></div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-floating"><input type="number" class="form-control" name="boyi"
+                                            required><label>Bo'y (sm) *</label></div>
+                                </div>
+                            </div>
+                            <div class="form-floating"><textarea class="form-control" name="shikoyat"
+                                    style="height:100px" required></textarea><label>Shikoyatlar *</label></div>
+                        </div>
+                        <div class="col-lg-4">
+                            <h6 class="text-success fw-bold mb-3 pb-2 border-bottom"><i
+                                    class="bi bi-clipboard-data me-2"></i>Testlar</h6>
+                            <div class="form-floating mb-3"><input type="text" class="form-control"
+                                    name="spirometriya"><label>Spirometriya</label></div>
+                            <div class="form-floating mb-3"><input type="text" class="form-control"
+                                    name="irt"><label>IRT natijasi</label></div>
+                            <div class="form-floating mb-3"><input type="text" class="form-control"
+                                    name="sweat_test"><label>Sweat test</label></div>
+                            <div class="form-floating"><textarea class="form-control" name="genetik_test"
+                                    style="height:100px"></textarea><label>Genetik test</label></div>
+                        </div>
+                        <div class="col-lg-4">
+                            <h6 class="text-success fw-bold mb-3 pb-2 border-bottom"><i
+                                    class="bi bi-file-medical me-2"></i>Xulosa</h6>
+                            <div class="form-floating mb-3"><textarea class="form-control" name="tashxis"
+                                    style="height:80px" required></textarea><label>Tashxis *</label></div>
+                            <div class="form-floating mb-3"><textarea class="form-control" name="davolash"
+                                    style="height:80px" required></textarea><label>Davolash *</label></div>
+                            <div class="mb-3">
+                                <label class="form-label small text-muted">Dorilar</label>
+                                <select class="form-select" name="dorilar" multiple style="height:80px">
+                                    {{#each drugs}}
+                                    {{#compare ../patient.age ">=" this.minAge}}
+                                    {{#compare ../patient.age "<=" this.maxAge}} <option value="{{this._id}}">
+                                        {{this.name}} ({{this.minAge}}-{{this.maxAge}} yosh)</option>
+                                        {{/compare}}
+                                        {{/compare}}
+                                        {{/each}}
+                                </select>
+                            </div>
+                            <div class="form-floating"><input type="text" class="form-control"
+                                    name="izohlar"><label>Izohlar</label></div>
+                        </div>
+                    </div>
+
+                    <!-- Analizlar bo'limi -->
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="text-success fw-bold mb-0">
+                                <i class="bi bi-droplet me-2"></i>Analizlar (ixtiyoriy)
+                            </h6>
+                            <button type="button" class="btn btn-sm btn-outline-success" onclick="addPatientAnalysisBlock()">
+                                <i class="bi bi-plus-lg me-1"></i>Analiz qo'shish
+                            </button>
+                        </div>
+                        
+                        <div id="patientAnalysesContainer">
+                            <!-- Analizlar bu yerga qo'shiladi -->
+                        </div>
+                        
+                        <div id="noPatientAnalysesMsg" class="text-center text-muted py-3">
+                            <small>Analiz qo'shish uchun yuqoridagi tugmani bosing</small>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top text-end">
+                        <button type="button" class="btn btn-light px-4 me-2" data-bs-dismiss="modal">Bekor
+                            qilish</button>
+                        <button type="submit" class="btn btn-success px-5"><i
+                                class="bi bi-check-lg me-2"></i>Saqlash</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{> doctor-modals}}
+
+<script>
+    // ==================== BEMOR PROFILI ANALIZLARI ====================
+    let patientAnalysisCounter = 0;
+
+    // Analiz shablonlari (to'liq)
+    const patientAnalysisTemplates = {
+        // === QON TAHLILLARI ===
+        blood_general: {
+            name: 'Umumiy qon tahlili',
+            type: 'blood',
+            params: [
+                ['Gemoglobin (Hb)', '', 'g/l', '120-160'],
+                ['Eritrotsitlar (RBC)', '', '10¹²/l', '3.8-5.5'],
+                ['Leykotsitlar (WBC)', '', '10⁹/l', '4.0-9.0'],
+                ['Trombotsitlar (PLT)', '', '10⁹/l', '150-400'],
+                ['EChT', '', 'mm/soat', '2-15']
+            ]
+        },
+        blood_biochem: {
+            name: 'Biokimyoviy qon tahlili',
+            type: 'blood',
+            params: [
+                ['Umumiy oqsil', '', 'g/l', '65-85'],
+                ['Bilirubin', '', 'mkmol/l', '3.4-20.5'],
+                ['ALT', '', 'U/l', '0-40'],
+                ['AST', '', 'U/l', '0-40'],
+                ['Glyukoza', '', 'mmol/l', '3.9-6.1'],
+                ['Kreatinin', '', 'mkmol/l', '44-97'],
+                ['Mochevina', '', 'mmol/l', '2.5-8.3']
+            ]
+        },
+        lipid_profile: {
+            name: 'Lipid profili',
+            type: 'blood',
+            params: [
+                ['Umumiy xolesterin', '', 'mmol/l', '<5.2'],
+                ['LPNP (yomon)', '', 'mmol/l', '<3.0'],
+                ['LPVP (yaxshi)', '', 'mmol/l', '>1.0'],
+                ['Triglitseridlar', '', 'mmol/l', '<1.7']
+            ]
+        },
+        coagulation: {
+            name: 'Koagulyatsiya (qon ivishi)',
+            type: 'blood',
+            params: [
+                ['Protrombin vaqti (PT)', '', 'sek', '11-15'],
+                ['INR', '', '', '0.8-1.2'],
+                ['APTT', '', 'sek', '25-35'],
+                ['Fibrinogen', '', 'g/l', '2-4']
+            ]
+        },
+        hormone_thyroid: {
+            name: 'Qalqonsimon bez gormonlari',
+            type: 'blood',
+            params: [
+                ['TSH', '', 'mIU/L', '0.4-4.0'],
+                ['T4 erkin', '', 'pmol/L', '12-22'],
+                ['T3 erkin', '', 'pmol/L', '3.1-6.8'],
+                ['Anti-TPO', '', 'IU/ml', '<35']
+            ]
+        },
+        // === SIYDIK ===
+        urine_general: {
+            name: 'Umumiy siydik tahlili',
+            type: 'urine',
+            params: [
+                ['Rang', '', '', 'Somon sariq'],
+                ['pH', '', '', '5.0-7.0'],
+                ['Oqsil', '', 'g/l', 'Yo\'q'],
+                ['Glyukoza', '', 'mmol/l', 'Yo\'q'],
+                ['Leykotsitlar', '', 'k/m', '0-5']
+            ]
+        },
+        // === NAJAS ===
+        stool_general: {
+            name: 'Najas tahlili',
+            type: 'stool',
+            params: [
+                ['Rang', '', '', 'Jigarrang'],
+                ['Konsistensiya', '', '', 'Shakllangan'],
+                ['Qon', '', '', 'Yo\'q'],
+                ['Shilliq', '', '', 'Yo\'q'],
+                ['Parazitlar', '', '', 'Topilmadi']
+            ]
+        },
+        // === EKG ===
+        ekg: {
+            name: 'Elektrokardiografiya (EKG)',
+            type: 'ekg',
+            params: [
+                ['Yurak ritmi', '', '', 'Sinus ritmi'],
+                ['Yurak urishi (HR)', '', 'urish/min', '60-100'],
+                ['PQ interval', '', 'ms', '120-200'],
+                ['QRS kompleks', '', 'ms', '80-120'],
+                ['QT interval', '', 'ms', '350-450'],
+                ['ST segment', '', '', 'Normal'],
+                ['T tishi', '', '', 'Normal'],
+                ['Elektr o\'qi', '', '°', '-30 dan +90']
+            ]
+        },
+        // === UZI ===
+        uzi_abdomen: {
+            name: 'Qorin bo\'shlig\'i UZI',
+            type: 'uzi',
+            params: [
+                ['Jigar', '', '', 'Normal'],
+                ['O\'t pufagi', '', '', 'Normal'],
+                ['Taloq', '', '', 'Normal'],
+                ['Buyraklar', '', '', 'Normal'],
+                ['Oshqozon osti bezi', '', '', 'Normal'],
+                ['Qorin aortasi', '', '', 'Normal'],
+                ['Suyuqlik', '', '', 'Yo\'q']
+            ]
+        },
+        uzi_heart: {
+            name: 'Yurak EXO-KG (UZI)',
+            type: 'uzi',
+            params: [
+                ['Chap qorincha (LV)', '', 'mm', 'Normal'],
+                ['O\'ng qorincha (RV)', '', 'mm', 'Normal'],
+                ['Chap bo\'lma (LA)', '', 'mm', 'Normal'],
+                ['O\'ng bo\'lma (RA)', '', 'mm', 'Normal'],
+                ['Ejeksiya fraksiyasi (EF)', '', '%', '55-70'],
+                ['Mitral klapan', '', '', 'Normal'],
+                ['Aortal klapan', '', '', 'Normal'],
+                ['Perikard', '', '', 'Normal']
+            ]
+        },
+        uzi_kidney: {
+            name: 'Buyraklar UZI',
+            type: 'uzi',
+            params: [
+                ['O\'ng buyrak o\'lchami', '', 'mm', '100-120x50-60'],
+                ['Chap buyrak o\'lchami', '', 'mm', '100-120x50-60'],
+                ['Parenchima qalinligi', '', 'mm', '15-20'],
+                ['Pielokalikal sistema', '', '', 'Kengaymagan'],
+                ['Konkrement', '', '', 'Yo\'q'],
+                ['Siydik pufagi', '', '', 'Normal']
+            ]
+        },
+        uzi_thyroid: {
+            name: 'Qalqonsimon bez UZI',
+            type: 'uzi',
+            params: [
+                ['O\'ng bo\'lak', '', 'mm', 'Normal'],
+                ['Chap bo\'lak', '', 'mm', 'Normal'],
+                ['Isthmus', '', 'mm', '< 5'],
+                ['Struktura', '', '', 'Bir jinsli'],
+                ['Tugunlar', '', '', 'Yo\'q'],
+                ['Limfa tugunlari', '', '', 'Kattalashmagan']
+            ]
+        },
+        // === RENTGEN ===
+        xray_chest: {
+            name: 'Ko\'krak qafasi rentgeni',
+            type: 'xray',
+            params: [
+                ['O\'pka maydonlari', '', '', 'Toza'],
+                ['O\'pka ildizi', '', '', 'Normal'],
+                ['Yurak soyasi', '', '', 'Normal'],
+                ['Diafragma', '', '', 'Normal'],
+                ['Qovurg\'alar', '', '', 'Normal'],
+                ['Plevra bo\'shlig\'i', '', '', 'Suyuqlik yo\'q']
+            ]
+        },
+        // === SPIROMETRIYA ===
+        spirometry: {
+            name: 'Spirometriya',
+            type: 'spirometry',
+            params: [
+                ['FVC (Majburiy o\'pka sig\'imi)', '', 'L', '>80% norma'],
+                ['FEV1 (1-soniya hajm)', '', 'L', '>80% norma'],
+                ['FEV1/FVC nisbati', '', '%', '>70%'],
+                ['PEF (Maksimal ekspiratsiya)', '', 'L/s', '>80% norma'],
+                ['MVV (Maksimal ventilatsiya)', '', 'L/min', 'Normal']
+            ]
+        }
+    };
+
+    function addPatientAnalysisBlock(templateKey = null) {
+        const container = document.getElementById('patientAnalysesContainer');
+        const noMsg = document.getElementById('noPatientAnalysesMsg');
+        if (noMsg) noMsg.style.display = 'none';
+
+        const idx = patientAnalysisCounter++;
+        const template = templateKey ? patientAnalysisTemplates[templateKey] : null;
+
+        const block = document.createElement('div');
+        block.className = 'card mb-3 border-success';
+        block.id = `patient_analysis_block_${idx}`;
+        block.innerHTML = `
+            <div class="card-header bg-success bg-opacity-10 d-flex justify-content-between align-items-center py-2">
+                <div class="d-flex align-items-center gap-2">
+                    <select class="form-select form-select-sm" name="analyses[${idx}][type]" style="width:auto">
+                        <option value="blood" ${template?.type === 'blood' ? 'selected' : ''}>💉 Qon tahlili</option>
+                        <option value="urine" ${template?.type === 'urine' ? 'selected' : ''}>� Siydik tahlili</option>
+                        <option value="stool" ${template?.type === 'stool' ? 'selected' : ''}>🔬 Najas tahlili</option>
+                        <option value="ekg" ${template?.type === 'ekg' ? 'selected' : ''}>💓 EKG</option>
+                        <option value="uzi" ${template?.type === 'uzi' ? 'selected' : ''}>� UZI</option>
+                        <option value="xray" ${template?.type === 'xray' ? 'selected' : ''}>🩻 Rentgen</option>
+                        <option value="spirometry" ${template?.type === 'spirometry' ? 'selected' : ''}>💨 Spirometriya</option>
+                        <option value="other" ${template?.type === 'other' ? 'selected' : ''}>📋 Boshqa</option>
+                    </select>
+                    <input type="text" class="form-control form-control-sm" name="analyses[${idx}][name]" 
+                           placeholder="Analiz nomi" value="${template?.name || ''}" style="width:200px">
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removePatientAnalysis(${idx})">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+            <div class="card-body py-2">
+                <div class="mb-2">
+                    <small class="text-muted d-block mb-1">Tayyor shablon:</small>
+                    <div class="d-flex flex-wrap gap-1">
+                        <span class="badge bg-secondary">Qon:</span>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="loadPatientAnalysisTemplate(${idx}, 'blood_general')">Umumiy</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="loadPatientAnalysisTemplate(${idx}, 'blood_biochem')">Biokimyo</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="loadPatientAnalysisTemplate(${idx}, 'lipid_profile')">Lipid</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="loadPatientAnalysisTemplate(${idx}, 'coagulation')">Ivish</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="loadPatientAnalysisTemplate(${idx}, 'hormone_thyroid')">Gormon</button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-1 mt-1">
+                        <span class="badge bg-secondary">Boshqa:</span>
+                        <button type="button" class="btn btn-sm btn-outline-warning" onclick="loadPatientAnalysisTemplate(${idx}, 'urine_general')">Siydik</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" onclick="loadPatientAnalysisTemplate(${idx}, 'stool_general')">Najas</button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-1 mt-1">
+                        <span class="badge bg-secondary">Asbobiy:</span>
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="loadPatientAnalysisTemplate(${idx}, 'ekg')">EKG</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadPatientAnalysisTemplate(${idx}, 'uzi_abdomen')">UZI Qorin</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadPatientAnalysisTemplate(${idx}, 'uzi_heart')">EXO-KG</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadPatientAnalysisTemplate(${idx}, 'uzi_kidney')">UZI Buyrak</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadPatientAnalysisTemplate(${idx}, 'uzi_thyroid')">UZI Bez</button>
+                        <button type="button" class="btn btn-sm btn-outline-dark" onclick="loadPatientAnalysisTemplate(${idx}, 'xray_chest')">Rentgen</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="loadPatientAnalysisTemplate(${idx}, 'spirometry')">Spirometriya</button>
+                    </div>
+                </div>
+                <table class="table table-sm table-bordered mb-2">
+                    <thead>
+                        <tr class="table-success text-center">
+                            <th class="py-1" style="font-size:11px; font-weight:600;">PARAMETR</th>
+                            <th class="py-1" style="font-size:11px; font-weight:600;">NATIJA</th>
+                            <th class="py-1" style="font-size:11px; font-weight:600;">BIRLIK</th>
+                            <th class="py-1" style="font-size:11px; font-weight:600;">NORMA</th>
+                            <th class="py-1" style="width:35px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="patient_analysis_params_${idx}">
+                    </tbody>
+                </table>
+                <button type="button" class="btn btn-sm btn-outline-success" onclick="addPatientAnalysisParam(${idx})">
+                    <i class="bi bi-plus"></i> Parametr
+                </button>
+                <div class="mt-2">
+                    <input type="text" class="form-control form-control-sm" name="analyses[${idx}][conclusion]" 
+                           placeholder="Xulosa (ixtiyoriy)">
+                </div>
+            </div>
+        `;
+
+        container.appendChild(block);
+
+        // Agar shablon bo'lsa, parametrlarni qo'shish
+        if (template) {
+            template.params.forEach(p => addPatientAnalysisParam(idx, p[0], p[1], p[2], p[3]));
+        } else {
+            addPatientAnalysisParam(idx);
+        }
+    }
+
+    function removePatientAnalysis(idx) {
+        const block = document.getElementById(`patient_analysis_block_${idx}`);
+        if (block) block.remove();
+
+        const container = document.getElementById('patientAnalysesContainer');
+        const noMsg = document.getElementById('noPatientAnalysesMsg');
+        if (container && container.children.length === 0 && noMsg) {
+            noMsg.style.display = 'block';
+        }
+    }
+
+    function addPatientAnalysisParam(idx, param = '', value = '', unit = '', norm = '') {
+        const tbody = document.getElementById(`patient_analysis_params_${idx}`);
+        if (!tbody) return;
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td class="p-1"><input type="text" class="form-control form-control-sm bg-light border-0" style="font-size:12px;" name="analyses[${idx}][params][]" value="${param}" placeholder="Parametr"></td>
+            <td class="p-1"><input type="text" class="form-control form-control-sm bg-warning bg-opacity-25 border-0 text-center fw-bold" style="font-size:12px;" name="analyses[${idx}][values][]" value="${value}" placeholder="•••"></td>
+            <td class="p-1"><input type="text" class="form-control form-control-sm bg-info bg-opacity-10 border-0 text-center" style="font-size:11px;" name="analyses[${idx}][units][]" value="${unit}" placeholder="—"></td>
+            <td class="p-1"><input type="text" class="form-control form-control-sm bg-success bg-opacity-10 border-0 text-center text-success" style="font-size:11px;" name="analyses[${idx}][norms][]" value="${norm}" placeholder="norma"></td>
+            <td class="p-1 text-center"><button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="this.closest('tr').remove()"><i class="bi bi-x-circle"></i></button></td>
+        `;
+        tbody.appendChild(row);
+    }
+
+    function loadPatientAnalysisTemplate(idx, templateKey) {
+        const template = patientAnalysisTemplates[templateKey];
+        if (!template) return;
+
+        const block = document.getElementById(`patient_analysis_block_${idx}`);
+        if (block) {
+            block.querySelector('select[name*="[type]"]').value = template.type;
+            block.querySelector('input[name*="[name]"]').value = template.name;
+        }
+
+        const tbody = document.getElementById(`patient_analysis_params_${idx}`);
+        if (tbody) {
+            tbody.innerHTML = '';
+            template.params.forEach(p => addPatientAnalysisParam(idx, p[0], p[1], p[2], p[3]));
+        }
+    }
+
+    // ==================== TASHXIS BATAFSIL KO'RISH ====================
+    const allDiagnosesData = {{{json allDiagnoses}}};
+
+    function showDiagnosisDetail(index) {
+        const d = allDiagnosesData[index];
+        if (!d) return;
+
+        const modal = new bootstrap.Modal(document.getElementById('diagnosisDetailModal'));
+        
+        // Asosiy ma'lumotlar
+        document.getElementById('dd_date').textContent = new Date(d.created_at).toLocaleDateString('uz-UZ');
+        document.getElementById('dd_doctor').textContent = d.doctor?.name || 'Noma\'lum';
+        document.getElementById('dd_weight').textContent = d.ogirligi + ' kg';
+        document.getElementById('dd_height').textContent = d.boyi + ' sm';
+        document.getElementById('dd_bmi').textContent = (d.ogirligi / Math.pow(d.boyi/100, 2)).toFixed(1);
+        
+        // Testlar
+        document.getElementById('dd_shikoyat').textContent = d.shikoyat || '—';
+        document.getElementById('dd_spirometriya').textContent = d.spirometriya || '—';
+        document.getElementById('dd_irt').textContent = d.irt || '—';
+        document.getElementById('dd_sweat').textContent = d.sweat_test || '—';
+        document.getElementById('dd_genetik').textContent = d.genetik_test || '—';
+        
+        // Xulosa
+        document.getElementById('dd_tashxis').textContent = d.tashxis || '—';
+        document.getElementById('dd_davolash').textContent = d.davolash || '—';
+        document.getElementById('dd_izohlar').textContent = d.izohlar || '—';
+        
+        // Dorilar
+        const dorilarDiv = document.getElementById('dd_dorilar');
+        if (d.dorilar && d.dorilar.length > 0) {
+            dorilarDiv.innerHTML = d.dorilar.map(dori => 
+                `<span class="badge bg-info me-1 mb-1">${dori.name || dori}</span>`
+            ).join('');
+        } else {
+            dorilarDiv.innerHTML = '<span class="text-muted">Dori tayinlanmagan</span>';
+        }
+        
+        // Analizlar
+        const analysesDiv = document.getElementById('dd_analyses');
+        if (d.analyses && d.analyses.length > 0) {
+            let html = '';
+            d.analyses.forEach(a => {
+                const colorMap = {blood:'danger',urine:'warning',stool:'info',ekg:'success',uzi:'primary',xray:'dark',spirometry:'secondary'};
+                const iconMap = {blood:'💉',urine:'🧫',stool:'🔬',ekg:'💓',uzi:'📊',xray:'🩻',spirometry:'💨'};
+                const nameMap = {blood:'Qon',urine:'Siydik',stool:'Najas',ekg:'EKG',uzi:'UZI',xray:'Rentgen',spirometry:'Spirometriya'};
+                
+                html += `
+                <div class="card mb-2">
+                    <div class="card-header py-2 bg-${colorMap[a.type] || 'secondary'} bg-opacity-10">
+                        <span class="badge bg-${colorMap[a.type] || 'secondary'} me-2">${iconMap[a.type] || '📋'} ${nameMap[a.type] || a.type}</span>
+                        <strong>${a.name}</strong>
+                    </div>
+                    <div class="card-body py-2">
+                        <table class="table table-sm table-bordered mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Parametr</th>
+                                    <th>Natija</th>
+                                    <th>Birlik</th>
+                                    <th>Norma</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${a.results && a.results.length > 0 ? a.results.map(r => `
+                                <tr>
+                                    <td>${r.parameter || '—'}</td>
+                                    <td><strong class="text-primary">${r.value || '—'}</strong></td>
+                                    <td><small class="text-muted">${r.unit || '—'}</small></td>
+                                    <td><small class="text-success">${r.normalRange || '—'}</small></td>
+                                </tr>
+                                `).join('') : '<tr><td colspan="4" class="text-muted text-center">Ma\'lumot yo\'q</td></tr>'}
+                            </tbody>
+                        </table>
+                        ${a.conclusion ? `<div class="mt-2 text-success"><i class="bi bi-check-circle me-1"></i><strong>Xulosa:</strong> ${a.conclusion}</div>` : ''}
+                    </div>
+                </div>`;
+            });
+            analysesDiv.innerHTML = html;
+        } else {
+            analysesDiv.innerHTML = '<div class="text-center text-muted py-3"><i class="bi bi-clipboard-x fs-3 d-block mb-2"></i>Analiz kiritilmagan</div>';
+        }
+        
+        modal.show();
+    }
+</script>
+
+<!-- Tashxis batafsil ko'rish Modal -->
+<div class="modal fade" id="diagnosisDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-clipboard2-pulse me-2"></i>Tashxis batafsil</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-4">
+                    <!-- Asosiy ma'lumotlar -->
+                    <div class="col-md-4">
+                        <div class="card h-100 border-primary">
+                            <div class="card-header bg-primary bg-opacity-10">
+                                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Asosiy ma'lumotlar</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-2"><small class="text-muted">Sana:</small><br><strong id="dd_date"></strong></div>
+                                <div class="mb-2"><small class="text-muted">Shifokor:</small><br><strong id="dd_doctor" class="text-primary"></strong></div>
+                                <div class="row mb-2">
+                                    <div class="col-4"><small class="text-muted">Vazn:</small><br><strong id="dd_weight"></strong></div>
+                                    <div class="col-4"><small class="text-muted">Bo'y:</small><br><strong id="dd_height"></strong></div>
+                                    <div class="col-4"><small class="text-muted">BMI:</small><br><strong id="dd_bmi"></strong></div>
+                                </div>
+                                <div class="mb-2"><small class="text-muted">Shikoyatlar:</small><br><span id="dd_shikoyat"></span></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Testlar -->
+                    <div class="col-md-4">
+                        <div class="card h-100 border-info">
+                            <div class="card-header bg-info bg-opacity-10">
+                                <h6 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>Testlar</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-2"><small class="text-muted">Spirometriya:</small><br><strong id="dd_spirometriya"></strong></div>
+                                <div class="mb-2"><small class="text-muted">IRT:</small><br><strong id="dd_irt"></strong></div>
+                                <div class="mb-2"><small class="text-muted">Sweat test:</small><br><strong id="dd_sweat"></strong></div>
+                                <div class="mb-2"><small class="text-muted">Genetik test:</small><br><strong id="dd_genetik"></strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Xulosa -->
+                    <div class="col-md-4">
+                        <div class="card h-100 border-success">
+                            <div class="card-header bg-success bg-opacity-10">
+                                <h6 class="mb-0"><i class="bi bi-file-medical me-2"></i>Xulosa</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-2"><small class="text-muted">Tashxis:</small><br><strong class="text-success" id="dd_tashxis"></strong></div>
+                                <div class="mb-2"><small class="text-muted">Davolash:</small><br><span id="dd_davolash"></span></div>
+                                <div class="mb-2"><small class="text-muted">Izohlar:</small><br><span id="dd_izohlar"></span></div>
+                                <div><small class="text-muted">Dorilar:</small><br><div id="dd_dorilar"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Analizlar -->
+                <div class="mt-4">
+                    <h6 class="border-bottom pb-2"><i class="bi bi-droplet me-2"></i>Analizlar va tekshiruvlar</h6>
+                    <div id="dd_analyses"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Yopish</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,215 @@
+{{> doctor-sidebar activePage="analyses"}}
+
+<div class="main-content">
+{{!-- Analizlar ro'yxati --}}
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <h4 class="mb-0"><i class="bi bi-clipboard2-pulse me-2"></i>Analizlar</h4>
+        <a href="/doctor/analyses/add" class="btn btn-primary">
+          <i class="bi bi-plus-lg me-1"></i>Yangi analiz
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {{> alerts}}
+
+  {{!-- Filtrlar --}}
+  <div class="card mb-4">
+    <div class="card-body">
+      <form method="GET" action="/doctor/analyses" class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Bemor</label>
+          <select name="patient_id" class="form-select">
+            <option value="">Barcha bemorlar</option>
+            {{#each patients}}
+            <option value="{{this._id}}" {{selected this._id ../selectedPatient}}>
+              {{this.name}} ({{this.patient_code}})
+            </option>
+            {{/each}}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Analiz turi</label>
+          <select name="type" class="form-select">
+            <option value="">Barchasi</option>
+            <option value="blood" {{selected selectedType "blood"}}>Qon tahlili</option>
+            <option value="urine" {{selected selectedType "urine"}}>Siydik tahlili</option>
+            <option value="stool" {{selected selectedType "stool"}}>Najas tahlili</option>
+            <option value="ekg" {{selected selectedType "ekg"}}>EKG</option>
+            <option value="uzi" {{selected selectedType "uzi"}}>UZI</option>
+            <option value="xray" {{selected selectedType "xray"}}>Rentgen</option>
+            <option value="spirometry" {{selected selectedType "spirometry"}}>Spirometriya</option>
+            <option value="other" {{selected selectedType "other"}}>Boshqa</option>
+          </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="submit" class="btn btn-outline-primary w-100">
+            <i class="bi bi-funnel me-1"></i>Filtrlash
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {{!-- Analizlar jadvali --}}
+  <div class="card">
+    <div class="card-body">
+      {{#if analyses.length}}
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Sana</th>
+              <th>Bemor</th>
+              <th>Turi</th>
+              <th>Nomi</th>
+              <th>Shifokor</th>
+              <th>Amallar</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each analyses}}
+            <tr style="cursor: pointer;" onclick="showAnalysisDetail({{json this}})">
+              <td>{{formatDate this.analysis_date}}</td>
+              <td>
+                <a href="/doctor/patients/{{this.patient._id}}" onclick="event.stopPropagation();">
+                  {{this.patient.name}}
+                </a>
+                <br><small class="text-muted">{{this.patient.patient_code}}</small>
+              </td>
+              <td>
+                <span class="badge bg-{{analysisColor this.type}}">
+                  {{analysisIcon this.type}} {{analysisName this.type}}
+                </span>
+              </td>
+              <td>{{this.name}}</td>
+              <td>{{this.doctor.name}}</td>
+              <td>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation(); showAnalysisDetail({{json this}});" title="Ko'rish">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+
+      {{!-- Pagination --}}
+      {{> pagination baseUrl="/doctor/analyses"}}
+
+      {{else}}
+      <div class="text-center py-5">
+        <i class="bi bi-clipboard2-pulse fs-1 text-muted mb-3 d-block"></i>
+        <h5 class="text-muted">Analizlar topilmadi</h5>
+        <a href="/doctor/analyses/add" class="btn btn-primary mt-3">
+          <i class="bi bi-plus-lg me-1"></i>Yangi analiz qo'shish
+        </a>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+</div>
+
+{{!-- Analiz tafsilotlari modali --}}
+<div class="modal fade" id="analysisDetailModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-clipboard2-pulse me-2"></i>Analiz tafsilotlari</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="analysisDetailContent">
+        <!-- JS orqali to'ldiriladi -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Yopish</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showAnalysisDetail(analysis) {
+  const typeNames = {
+    blood: 'Qon tahlili',
+    urine: 'Siydik tahlili', 
+    stool: 'Najas tahlili',
+    ekg: 'EKG',
+    uzi: 'UZI',
+    xray: 'Rentgen',
+    spirometry: 'Spirometriya',
+    other: 'Boshqa'
+  };
+  
+  const typeColors = {
+    blood: 'danger',
+    urine: 'warning',
+    stool: 'info',
+    ekg: 'success',
+    uzi: 'primary',
+    xray: 'dark',
+    spirometry: 'secondary',
+    other: 'secondary'
+  };
+
+  let paramsHtml = '';
+  if (analysis.params && analysis.params.length > 0) {
+    paramsHtml = `
+      <table class="table table-sm table-bordered">
+        <thead class="table-light">
+          <tr>
+            <th>Parametr</th>
+            <th>Qiymat</th>
+            <th>Birlik</th>
+            <th>Norma</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+    for (let i = 0; i < analysis.params.length; i++) {
+      if (analysis.params[i]) {
+        paramsHtml += `
+          <tr>
+            <td>${analysis.params[i] || '-'}</td>
+            <td><strong>${analysis.values?.[i] || '-'}</strong></td>
+            <td>${analysis.units?.[i] || '-'}</td>
+            <td>${analysis.norms?.[i] || '-'}</td>
+          </tr>
+        `;
+      }
+    }
+    paramsHtml += '</tbody></table>';
+  }
+
+  const content = `
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <p><strong>Bemor:</strong> ${analysis.patient?.name || '-'}</p>
+        <p><strong>Shifokor:</strong> ${analysis.doctor?.name || '-'}</p>
+      </div>
+      <div class="col-md-6">
+        <p><strong>Turi:</strong> <span class="badge bg-${typeColors[analysis.type] || 'secondary'}">${typeNames[analysis.type] || analysis.type}</span></p>
+        <p><strong>Nomi:</strong> ${analysis.name || '-'}</p>
+      </div>
+    </div>
+    
+    ${paramsHtml ? '<h6>Natijalar:</h6>' + paramsHtml : ''}
+    
+    ${analysis.conclusion ? `<div class="alert alert-info mt-3"><strong>Xulosa:</strong> ${analysis.conclusion}</div>` : ''}
+  `;
+
+  document.getElementById('analysisDetailContent').innerHTML = content;
+  
+  // Modal ochish
+  const modalEl = document.getElementById('analysisDetailModal');
+  if (modalEl && typeof bootstrap !== 'undefined') {
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
+  }
+}
+</script>
+</div>

@@ -1,0 +1,641 @@
+<!-- Bemor qo'shish Modal -->
+<div class="modal fade" id="addPatientModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white" style="border-radius: 24px 24px 0 0;">
+                <h5 class="modal-title fw-bold"><i class="bi bi-person-plus-fill me-2"></i>Yangi bemor qo'shish</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form method="POST" action="/doctor/patients/add">
+                    <div class="row g-4">
+                        <div class="col-lg-4">
+                            <h6 class="text-primary fw-bold mb-3 pb-2 border-bottom"><i
+                                    class="bi bi-person me-2"></i>Asosiy ma'lumotlar</h6>
+                            <div class="form-floating mb-3"><input class="form-control" name="name"
+                                    required><label>Bemor F.I.O *</label></div>
+                            <div class="form-floating mb-3"><input class="form-control" name="card_number"><label>Tibbiy
+                                    karta raqami</label></div>
+                            <div class="form-floating mb-3">
+                                <select class="form-select" name="sex" required>
+                                    <option value="">Tanlang</option>
+                                    <option value="male">Erkak</option>
+                                    <option value="female">Ayol</option>
+                                </select>
+                                <label>Jinsi *</label>
+                            </div>
+                            <div class="form-floating mb-3"><input class="form-control" type="date" name="birthday"
+                                    required><label>Tug'ilgan sana *</label></div>
+                            <div class="form-floating mb-3"><input class="form-control" type="number" name="age" min="0"
+                                    max="150" required><label>Yoshi *</label></div>
+                            <div class="form-floating"><input class="form-control" name="child_pnfl" maxlength="14"
+                                    pattern="\d{14}" title="PNFL 14 ta raqamdan iborat bo'lishi kerak"
+                                    required><label>PNFL (14 raqam) *</label></div>
+                        </div>
+                        <div class="col-lg-4">
+                            <h6 class="text-primary fw-bold mb-3 pb-2 border-bottom"><i
+                                    class="bi bi-people me-2"></i>Ota-ona</h6>
+                            <div class="form-floating mb-3"><input class="form-control" name="mother_name"
+                                    required><label>Ona F.I.O *</label></div>
+                            <div class="form-floating mb-3"><input class="form-control" name="mother_id_number"
+                                    required><label>Ona Passport/ID *</label></div>
+                            <div class="form-floating mb-3"><input class="form-control"
+                                    name="mother_work_place"><label>Ona ish joyi</label></div>
+                            <div class="form-floating mb-3"><input class="form-control" name="father_name"
+                                    required><label>Ota F.I.O *</label></div>
+                            <div class="form-floating mb-3"><input class="form-control" name="father_id_number"
+                                    required><label>Ota Passport/ID *</label></div>
+                            <div class="form-floating"><input class="form-control" name="father_work_place"><label>Ota
+                                    ish joyi</label></div>
+                        </div>
+                        <div class="col-lg-4">
+                            <h6 class="text-primary fw-bold mb-3 pb-2 border-bottom"><i
+                                    class="bi bi-geo-alt me-2"></i>Manzil</h6>
+                            <div class="form-floating mb-3">
+                                <select class="form-select" name="region" required>
+                                    <option value="">Viloyat</option>
+                                    <option value="andijon">Andijon</option>
+                                    <option value="buxoro">Buxoro</option>
+                                    <option value="fargona">Farg'ona</option>
+                                    <option value="jizzax">Jizzax</option>
+                                    <option value="xorazm">Xorazm</option>
+                                    <option value="namangan">Namangan</option>
+                                    <option value="navoiy">Navoiy</option>
+                                    <option value="qashqadaryo">Qashqadaryo</option>
+                                    <option value="samarqand">Samarqand</option>
+                                    <option value="sirdaryo">Sirdaryo</option>
+                                    <option value="surxondaryo">Surxondaryo</option>
+                                    <option value="toshkent_vil">Toshkent viloyati</option>
+                                    <option value="toshkent_sh">Toshkent shahri</option>
+                                </select>
+                                <label>Viloyat *</label>
+                            </div>
+                            <div class="form-floating mb-3"><input class="form-control" name="district"
+                                    required><label>Tuman *</label></div>
+                            <div class="form-floating mb-3"><textarea class="form-control" name="full_address"
+                                    style="height:80px" required></textarea><label>To'liq manzil *</label></div>
+                            <div class="form-floating mb-3"><input class="form-control" name="phone_number"
+                                    required><label>Telefon *</label></div>
+                            <div class="form-floating mb-3"><input class="form-control"
+                                    name="second_number"><label>Qo'shimcha tel</label></div>
+                            <div class="d-flex align-items-center p-3 rounded-3"
+                                style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 1px solid #fcd34d;">
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" name="related_marriage"
+                                        id="marriage" style="width: 46px; height: 24px; cursor: pointer;">
+                                </div>
+                                <label class="fw-semibold ms-2 mb-0" for="marriage" style="cursor: pointer;">
+                                    <i class="bi bi-heart-fill text-danger me-1"></i>Qarindoshlar nikohimi?
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-top text-end">
+                        <button type="button" class="btn btn-light px-4 me-2" data-bs-dismiss="modal">Bekor
+                            qilish</button>
+                        <button type="submit" class="btn btn-primary px-5"><i
+                                class="bi bi-check-lg me-2"></i>Saqlash</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tashxis qo'shish Modal -->
+<div class="modal fade" id="addDiagnosisModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white" style="border-radius: 24px 24px 0 0;">
+                <h5 class="modal-title fw-bold"><i class="bi bi-clipboard2-plus-fill me-2"></i>Yangi tashxis qo'shish
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form method="POST" action="/doctor/diagnosis/add" id="diagnosisForm">
+                    <div class="row g-4">
+                        <div class="col-lg-4">
+                            <h6 class="text-success fw-bold mb-3 pb-2 border-bottom"><i
+                                    class="bi bi-person me-2"></i>Bemor</h6>
+                            <div class="form-floating mb-3"><input type="text" class="form-control" id="pnfl_input"
+                                    placeholder="PNFL"><label>PNFL orqali qidirish</label></div>
+                            <div class="form-floating mb-3">
+                                <select class="form-select" name="patient_id" id="patient_select" required>
+                                    <option value="">Bemorni tanlang...</option>
+                                </select>
+                                <label>Bemor *</label>
+                            </div>
+                            <div id="patientAgeInfo" class="alert alert-info py-2 mb-3" style="display:none;">
+                                <small><i class="bi bi-info-circle me-1"></i>Bemor yoshi: <strong
+                                        id="selectedAge"></strong> yosh</small>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <div class="form-floating"><input type="number" step="0.01" class="form-control"
+                                            name="ogirligi" required><label>Vazn (kg) *</label></div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-floating"><input type="number" class="form-control" name="boyi"
+                                            required><label>Bo'y (sm) *</label></div>
+                                </div>
+                            </div>
+                            <div class="form-floating"><textarea class="form-control" name="shikoyat"
+                                    style="height:100px" required></textarea><label>Shikoyatlar *</label></div>
+                        </div>
+                        <div class="col-lg-4">
+                            <h6 class="text-success fw-bold mb-3 pb-2 border-bottom"><i
+                                    class="bi bi-clipboard-data me-2"></i>Testlar</h6>
+                            <div class="form-floating mb-3"><input type="text" class="form-control"
+                                    name="spirometriya"><label>Spirometriya</label></div>
+                            <div class="form-floating mb-3"><input type="text" class="form-control"
+                                    name="irt"><label>IRT natijasi</label></div>
+                            <div class="form-floating mb-3"><input type="text" class="form-control"
+                                    name="sweat_test"><label>Sweat test</label></div>
+                            <div class="form-floating"><textarea class="form-control" name="genetik_test"
+                                    style="height:100px"></textarea><label>Genetik test</label></div>
+                        </div>
+                        <div class="col-lg-4">
+                            <h6 class="text-success fw-bold mb-3 pb-2 border-bottom"><i
+                                    class="bi bi-file-medical me-2"></i>Xulosa</h6>
+                            <div class="form-floating mb-3"><textarea class="form-control" name="tashxis"
+                                    style="height:80px" required></textarea><label>Tashxis *</label></div>
+                            <div class="form-floating mb-3"><textarea class="form-control" name="davolash"
+                                    style="height:80px" required></textarea><label>Davolash *</label></div>
+                            <div class="mb-3">
+                                <label class="form-label small text-muted">Dorilar <span id="drugsCount"></span></label>
+                                <select class="form-select" name="dorilar" id="dorilar_select" multiple
+                                    style="height:80px">
+                                </select>
+                                <small class="text-muted">Bemor tanlanganda yoshga mos dorilar ko'rinadi</small>
+                            </div>
+                            <div class="form-floating"><input type="text" class="form-control"
+                                    name="izohlar"><label>Izohlar</label></div>
+                        </div>
+                    </div>
+
+                    <!-- Analizlar bo'limi -->
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="text-success fw-bold mb-0">
+                                <i class="bi bi-droplet me-2"></i>Analizlar (ixtiyoriy)
+                            </h6>
+                            <button type="button" class="btn btn-sm btn-outline-success" onclick="addAnalysisBlock()">
+                                <i class="bi bi-plus-lg me-1"></i>Analiz qo'shish
+                            </button>
+                        </div>
+                        
+                        <div id="analysesContainer">
+                            <!-- Analizlar bu yerga qo'shiladi -->
+                        </div>
+                        
+                        <div id="noAnalysesMsg" class="text-center text-muted py-3">
+                            <small>Analiz qo'shish uchun yuqoridagi tugmani bosing</small>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top text-end">
+                        <button type="button" class="btn btn-light px-4 me-2" data-bs-dismiss="modal">Bekor
+                            qilish</button>
+                        <button type="submit" class="btn btn-success px-5"><i
+                                class="bi bi-check-lg me-2"></i>Saqlash</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Sahifa yuklanganda bemorlarni yuklash
+        loadPatients();
+
+        // Modal ochilganda ham yuklash (agar hali yuklanmagan bo'lsa)
+        const diagnosisModal = document.getElementById('addDiagnosisModal');
+        if (diagnosisModal) {
+            diagnosisModal.addEventListener('show.bs.modal', function () {
+                const select = document.getElementById('patient_select');
+                if (select && select.options.length <= 1) {
+                    loadPatients();
+                }
+            });
+        }
+
+        // PNFL orqali qidirish
+        const pnflInput = document.getElementById('pnfl_input');
+        if (pnflInput) {
+            pnflInput.addEventListener('input', function () {
+                const select = document.getElementById('patient_select');
+                const pnfl = this.value.trim();
+
+                for (let i = 0; i < select.options.length; i++) {
+                    if (select.options[i].getAttribute('data-pnfl') === pnfl) {
+                        select.selectedIndex = i;
+                        select.dispatchEvent(new Event('change'));
+                        this.classList.add('is-valid');
+                        this.classList.remove('is-invalid');
+                        return;
+                    }
+                }
+
+                this.classList.remove('is-valid');
+                if (pnfl.length === 14) {
+                    this.classList.add('is-invalid');
+                }
+            });
+        }
+
+        // Bemor tanlanganda
+        const patientSelect = document.getElementById('patient_select');
+        if (patientSelect) {
+            patientSelect.addEventListener('change', function () {
+                const selectedOption = this.options[this.selectedIndex];
+                const patientAge = parseInt(selectedOption.getAttribute('data-age')) || 0;
+
+                if (this.value && patientAge > 0) {
+                    document.getElementById('selectedAge').textContent = patientAge;
+                    document.getElementById('patientAgeInfo').style.display = 'block';
+                    loadDrugsForAge(patientAge);
+                } else {
+                    document.getElementById('patientAgeInfo').style.display = 'none';
+                }
+            });
+        }
+    });
+
+    async function loadPatients() {
+        try {
+            const select = document.getElementById('patient_select');
+            if (!select) return;
+
+            // Agar allaqachon bemorlar bo'lsa, qayta yuklamang
+            if (select.options.length > 1) return;
+
+            const res = await fetch('/doctor/patients-list');
+            if (!res.ok) throw new Error('Xatolik');
+            const patients = await res.json();
+
+            select.innerHTML = '<option value="">Bemorni tanlang...</option>';
+            patients.forEach(p => {
+                const option = document.createElement('option');
+                option.value = p._id;
+                option.setAttribute('data-pnfl', p.child_pnfl);
+                option.setAttribute('data-age', p.age);
+                option.textContent = `${p.name} (${p.child_pnfl}) - ${p.age} yosh`;
+                select.appendChild(option);
+            });
+
+            console.log('Bemorlar yuklandi:', patients.length);
+        } catch (err) {
+            console.error('Bemorlarni yuklashda xatolik:', err);
+        }
+    }
+
+    async function loadDrugsForAge(age) {
+        try {
+            const res = await fetch('/doctor/drugs-for-age/' + age);
+            if (!res.ok) throw new Error('Xatolik');
+            const drugs = await res.json();
+
+            const select = document.getElementById('dorilar_select');
+            if (!select) return;
+
+            select.innerHTML = '';
+            drugs.forEach(d => {
+                const option = document.createElement('option');
+                option.value = d._id;
+                option.textContent = `${d.name} (${d.minAge}-${d.maxAge} yosh)`;
+                select.appendChild(option);
+            });
+
+            const countSpan = document.getElementById('drugsCount');
+            if (countSpan) {
+                countSpan.textContent = `(${drugs.length} ta mos)`;
+            }
+
+            console.log('Dorilar yuklandi:', drugs.length);
+        } catch (err) {
+            console.error('Dorilarni yuklashda xatolik:', err);
+        }
+    }
+
+    // ==================== ANALIZLAR ====================
+    let analysisCounter = 0;
+
+    // Analiz shablonlari
+    const analysisTemplates = {
+        // === QON TAHLILLARI ===
+        blood_general: {
+            name: 'Umumiy qon tahlili',
+            type: 'blood',
+            params: [
+                ['Gemoglobin (Hb)', '', 'g/l', '120-160'],
+                ['Eritrotsitlar (RBC)', '', '10¹²/l', '3.8-5.5'],
+                ['Leykotsitlar (WBC)', '', '10⁹/l', '4.0-9.0'],
+                ['Trombotsitlar (PLT)', '', '10⁹/l', '150-400'],
+                ['EChT', '', 'mm/soat', '2-15']
+            ]
+        },
+        blood_biochem: {
+            name: 'Biokimyoviy qon tahlili',
+            type: 'blood',
+            params: [
+                ['Umumiy oqsil', '', 'g/l', '65-85'],
+                ['Bilirubin', '', 'mkmol/l', '3.4-20.5'],
+                ['ALT', '', 'U/l', '0-40'],
+                ['AST', '', 'U/l', '0-40'],
+                ['Glyukoza', '', 'mmol/l', '3.9-6.1'],
+                ['Kreatinin', '', 'mkmol/l', '44-97'],
+                ['Mochevina', '', 'mmol/l', '2.5-8.3']
+            ]
+        },
+        // === SIYDIK TAHLILLARI ===
+        urine_general: {
+            name: 'Umumiy siydik tahlili',
+            type: 'urine',
+            params: [
+                ['Rang', '', '', 'Somon sariq'],
+                ['pH', '', '', '5.0-7.0'],
+                ['Oqsil', '', 'g/l', 'Yo\'q'],
+                ['Glyukoza', '', 'mmol/l', 'Yo\'q'],
+                ['Leykotsitlar', '', 'k/m', '0-5']
+            ]
+        },
+        // === NAJAS TAHLILLARI ===
+        stool_general: {
+            name: 'Najas tahlili',
+            type: 'stool',
+            params: [
+                ['Rang', '', '', 'Jigarrang'],
+                ['Konsistensiya', '', '', 'Shakllangan'],
+                ['Qon', '', '', 'Yo\'q'],
+                ['Shilliq', '', '', 'Yo\'q'],
+                ['Parazitlar', '', '', 'Topilmadi']
+            ]
+        },
+        // === EKG ===
+        ekg: {
+            name: 'Elektrokardiografiya (EKG)',
+            type: 'ekg',
+            params: [
+                ['Yurak ritmi', '', '', 'Sinus ritmi'],
+                ['Yurak urishi (HR)', '', 'urish/min', '60-100'],
+                ['PQ interval', '', 'ms', '120-200'],
+                ['QRS kompleks', '', 'ms', '80-120'],
+                ['QT interval', '', 'ms', '350-450'],
+                ['ST segment', '', '', 'Normal'],
+                ['T tishi', '', '', 'Normal'],
+                ['Elektr o\'qi', '', '°', '-30 dan +90']
+            ]
+        },
+        // === UZI TEKSHIRUVLARI ===
+        uzi_abdomen: {
+            name: 'Qorin bo\'shlig\'i UZI',
+            type: 'uzi',
+            params: [
+                ['Jigar', '', '', 'Normal'],
+                ['O\'t pufagi', '', '', 'Normal'],
+                ['Taloq', '', '', 'Normal'],
+                ['Buyraklar', '', '', 'Normal'],
+                ['Oshqozon osti bezi', '', '', 'Normal'],
+                ['Qorin aortasi', '', '', 'Normal'],
+                ['Suyuqlik', '', '', 'Yo\'q']
+            ]
+        },
+        uzi_heart: {
+            name: 'Yurak EXO-KG (UZI)',
+            type: 'uzi',
+            params: [
+                ['Chap qorincha (LV)', '', 'mm', 'Normal'],
+                ['O\'ng qorincha (RV)', '', 'mm', 'Normal'],
+                ['Chap bo\'lma (LA)', '', 'mm', 'Normal'],
+                ['O\'ng bo\'lma (RA)', '', 'mm', 'Normal'],
+                ['Ejeksiya fraksiyasi (EF)', '', '%', '55-70'],
+                ['Mitral klapan', '', '', 'Normal'],
+                ['Aortal klapan', '', '', 'Normal'],
+                ['Perikard', '', '', 'Normal']
+            ]
+        },
+        uzi_kidney: {
+            name: 'Buyraklar UZI',
+            type: 'uzi',
+            params: [
+                ['O\'ng buyrak o\'lchami', '', 'mm', '100-120x50-60'],
+                ['Chap buyrak o\'lchami', '', 'mm', '100-120x50-60'],
+                ['Parenchima qalinligi', '', 'mm', '15-20'],
+                ['Pielokalikal sistema', '', '', 'Kengaymagan'],
+                ['Konkrement', '', '', 'Yo\'q'],
+                ['Siydik pufagi', '', '', 'Normal']
+            ]
+        },
+        uzi_thyroid: {
+            name: 'Qalqonsimon bez UZI',
+            type: 'uzi',
+            params: [
+                ['O\'ng bo\'lak', '', 'mm', 'Normal'],
+                ['Chap bo\'lak', '', 'mm', 'Normal'],
+                ['Isthmus', '', 'mm', '< 5'],
+                ['Struktura', '', '', 'Bir jinsli'],
+                ['Tugunlar', '', '', 'Yo\'q'],
+                ['Limfa tugunlari', '', '', 'Kattalashmagan']
+            ]
+        },
+        // === RENTGEN ===
+        xray_chest: {
+            name: 'Ko\'krak qafasi rentgeni',
+            type: 'xray',
+            params: [
+                ['O\'pka maydonlari', '', '', 'Toza'],
+                ['O\'pka ildizi', '', '', 'Normal'],
+                ['Yurak soyasi', '', '', 'Normal'],
+                ['Diafragma', '', '', 'Normal'],
+                ['Qovurg\'alar', '', '', 'Normal'],
+                ['Plevra bo\'shlig\'i', '', '', 'Suyuqlik yo\'q']
+            ]
+        },
+        // === SPIROMETRIYA ===
+        spirometry: {
+            name: 'Spirometriya',
+            type: 'spirometry',
+            params: [
+                ['FVC (Majburiy o\'pka sig\'imi)', '', 'L', '>80% norma'],
+                ['FEV1 (1-soniya hajm)', '', 'L', '>80% norma'],
+                ['FEV1/FVC nisbati', '', '%', '>70%'],
+                ['PEF (Maksimal ekspiratsiya)', '', 'L/s', '>80% norma'],
+                ['MVV (Maksimal ventilatsiya)', '', 'L/min', 'Normal']
+            ]
+        },
+        // === LABORATORIYA ===
+        hormone_thyroid: {
+            name: 'Qalqonsimon bez gormonlari',
+            type: 'blood',
+            params: [
+                ['TSH', '', 'mIU/L', '0.4-4.0'],
+                ['T4 erkin', '', 'pmol/L', '12-22'],
+                ['T3 erkin', '', 'pmol/L', '3.1-6.8'],
+                ['Anti-TPO', '', 'IU/ml', '<35']
+            ]
+        },
+        lipid_profile: {
+            name: 'Lipid profili',
+            type: 'blood',
+            params: [
+                ['Umumiy xolesterin', '', 'mmol/l', '<5.2'],
+                ['LPNP (yomon)', '', 'mmol/l', '<3.0'],
+                ['LPVP (yaxshi)', '', 'mmol/l', '>1.0'],
+                ['Triglitseridlar', '', 'mmol/l', '<1.7']
+            ]
+        },
+        coagulation: {
+            name: 'Koagulyatsiya (qon ivishi)',
+            type: 'blood',
+            params: [
+                ['Protrombin vaqti (PT)', '', 'sek', '11-15'],
+                ['INR', '', '', '0.8-1.2'],
+                ['APTT', '', 'sek', '25-35'],
+                ['Fibrinogen', '', 'g/l', '2-4']
+            ]
+        }
+    };
+
+    function addAnalysisBlock(templateKey = null) {
+        const container = document.getElementById('analysesContainer');
+        const noMsg = document.getElementById('noAnalysesMsg');
+        if (noMsg) noMsg.style.display = 'none';
+
+        const idx = analysisCounter++;
+        const template = templateKey ? analysisTemplates[templateKey] : null;
+
+        const block = document.createElement('div');
+        block.className = 'card mb-3 border-success';
+        block.id = `analysis_block_${idx}`;
+        block.innerHTML = `
+            <div class="card-header bg-success bg-opacity-10 d-flex justify-content-between align-items-center py-2">
+                <div class="d-flex align-items-center gap-2">
+                    <select class="form-select form-select-sm" name="analyses[${idx}][type]" style="width:auto" onchange="updateAnalysisIcon(this, ${idx})">
+                        <option value="blood" ${template?.type === 'blood' ? 'selected' : ''}>💉 Qon tahlili</option>
+                        <option value="urine" ${template?.type === 'urine' ? 'selected' : ''}>� Siydik tahlili</option>
+                        <option value="stool" ${template?.type === 'stool' ? 'selected' : ''}>🔬 Najas tahlili</option>
+                        <option value="ekg" ${template?.type === 'ekg' ? 'selected' : ''}>💓 EKG</option>
+                        <option value="uzi" ${template?.type === 'uzi' ? 'selected' : ''}>� UZI</option>
+                        <option value="xray" ${template?.type === 'xray' ? 'selected' : ''}>🩻 Rentgen</option>
+                        <option value="spirometry" ${template?.type === 'spirometry' ? 'selected' : ''}>💨 Spirometriya</option>
+                        <option value="other" ${template?.type === 'other' ? 'selected' : ''}>📋 Boshqa</option>
+                    </select>
+                    <input type="text" class="form-control form-control-sm" name="analyses[${idx}][name]" 
+                           placeholder="Analiz nomi" value="${template?.name || ''}" style="width:200px">
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeAnalysis(${idx})">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+            <div class="card-body py-2">
+                <div class="mb-2">
+                    <small class="text-muted d-block mb-1">Tayyor shablon:</small>
+                    <div class="d-flex flex-wrap gap-1">
+                        <span class="badge bg-secondary">Qon:</span>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="loadAnalysisTemplate(${idx}, 'blood_general')">Umumiy</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="loadAnalysisTemplate(${idx}, 'blood_biochem')">Biokimyo</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="loadAnalysisTemplate(${idx}, 'lipid_profile')">Lipid</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="loadAnalysisTemplate(${idx}, 'coagulation')">Ivish</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="loadAnalysisTemplate(${idx}, 'hormone_thyroid')">Gormon</button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-1 mt-1">
+                        <span class="badge bg-secondary">Boshqa:</span>
+                        <button type="button" class="btn btn-sm btn-outline-warning" onclick="loadAnalysisTemplate(${idx}, 'urine_general')">Siydik</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" onclick="loadAnalysisTemplate(${idx}, 'stool_general')">Najas</button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-1 mt-1">
+                        <span class="badge bg-secondary">Asbobiy:</span>
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="loadAnalysisTemplate(${idx}, 'ekg')">EKG</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadAnalysisTemplate(${idx}, 'uzi_abdomen')">UZI Qorin</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadAnalysisTemplate(${idx}, 'uzi_heart')">EXO-KG</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadAnalysisTemplate(${idx}, 'uzi_kidney')">UZI Buyrak</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadAnalysisTemplate(${idx}, 'uzi_thyroid')">UZI Bez</button>
+                        <button type="button" class="btn btn-sm btn-outline-dark" onclick="loadAnalysisTemplate(${idx}, 'xray_chest')">Rentgen</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="loadAnalysisTemplate(${idx}, 'spirometry')">Spirometriya</button>
+                    </div>
+                </div>
+                <table class="table table-sm table-bordered mb-2">
+                    <thead>
+                        <tr class="table-success text-center">
+                            <th class="py-1" style="font-size:11px; font-weight:600;">PARAMETR</th>
+                            <th class="py-1" style="font-size:11px; font-weight:600;">NATIJA</th>
+                            <th class="py-1" style="font-size:11px; font-weight:600;">BIRLIK</th>
+                            <th class="py-1" style="font-size:11px; font-weight:600;">NORMA</th>
+                            <th class="py-1" style="width:35px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="analysis_params_${idx}">
+                    </tbody>
+                </table>
+                <button type="button" class="btn btn-sm btn-outline-success" onclick="addAnalysisParam(${idx})">
+                    <i class="bi bi-plus"></i> Parametr
+                </button>
+                <div class="mt-2">
+                    <input type="text" class="form-control form-control-sm" name="analyses[${idx}][conclusion]" 
+                           placeholder="Xulosa (ixtiyoriy)">
+                </div>
+            </div>
+        `;
+
+        container.appendChild(block);
+
+        // Agar shablon bo'lsa, parametrlarni qo'shish
+        if (template) {
+            template.params.forEach(p => addAnalysisParam(idx, p[0], p[1], p[2], p[3]));
+        } else {
+            // Bo'sh parametr qo'shish
+            addAnalysisParam(idx);
+        }
+    }
+
+    function removeAnalysis(idx) {
+        const block = document.getElementById(`analysis_block_${idx}`);
+        if (block) block.remove();
+
+        const container = document.getElementById('analysesContainer');
+        const noMsg = document.getElementById('noAnalysesMsg');
+        if (container && container.children.length === 0 && noMsg) {
+            noMsg.style.display = 'block';
+        }
+    }
+
+    function addAnalysisParam(idx, param = '', value = '', unit = '', norm = '') {
+        const tbody = document.getElementById(`analysis_params_${idx}`);
+        if (!tbody) return;
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td class="p-1"><input type="text" class="form-control form-control-sm bg-light border-0" style="font-size:12px;" name="analyses[${idx}][params][]" value="${param}" placeholder="Parametr"></td>
+            <td class="p-1"><input type="text" class="form-control form-control-sm bg-warning bg-opacity-25 border-0 text-center fw-bold" style="font-size:12px;" name="analyses[${idx}][values][]" value="${value}" placeholder="•••"></td>
+            <td class="p-1"><input type="text" class="form-control form-control-sm bg-info bg-opacity-10 border-0 text-center" style="font-size:11px;" name="analyses[${idx}][units][]" value="${unit}" placeholder="—"></td>
+            <td class="p-1"><input type="text" class="form-control form-control-sm bg-success bg-opacity-10 border-0 text-center text-success" style="font-size:11px;" name="analyses[${idx}][norms][]" value="${norm}" placeholder="norma"></td>
+            <td class="p-1 text-center"><button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="this.closest('tr').remove()"><i class="bi bi-x-circle"></i></button></td>
+        `;
+        tbody.appendChild(row);
+    }
+
+    function loadAnalysisTemplate(idx, templateKey) {
+        const template = analysisTemplates[templateKey];
+        if (!template) return;
+
+        // Turi va nomini o'zgartirish
+        const block = document.getElementById(`analysis_block_${idx}`);
+        if (block) {
+            block.querySelector('select[name*="[type]"]').value = template.type;
+            block.querySelector('input[name*="[name]"]').value = template.name;
+        }
+
+        // Parametrlarni tozalash va yangilarini qo'shish
+        const tbody = document.getElementById(`analysis_params_${idx}`);
+        if (tbody) {
+            tbody.innerHTML = '';
+            template.params.forEach(p => addAnalysisParam(idx, p[0], p[1], p[2], p[3]));
+        }
+    }
+
+    function updateAnalysisIcon(select, idx) {
+        // Ikonkani yangilash (agar kerak bo'lsa)
+    }
+</script>

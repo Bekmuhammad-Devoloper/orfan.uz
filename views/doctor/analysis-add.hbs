@@ -1,0 +1,259 @@
+{{!-- Yangi analiz qo'shish --}}
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Yangi analiz qo'shish</h4>
+        <a href="/doctor/analyses" class="btn btn-outline-secondary">
+          <i class="fas fa-arrow-left me-1"></i>Orqaga
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {{> alerts}}
+
+  <form method="POST" action="/doctor/analyses/add" id="analysisForm">
+    <div class="row">
+      {{!-- Asosiy ma'lumotlar --}}
+      <div class="col-md-4">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h6 class="mb-0">Asosiy ma'lumotlar</h6>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label">Bemor <span class="text-danger">*</span></label>
+              <select name="patient_id" id="patientSelect" class="form-select" required>
+                <option value="">Tanlang...</option>
+                {{#each patients}}
+                <option value="{{this._id}}" {{#if (eq this._id ../selectedPatient._id)}}selected{{/if}}>
+                  {{this.name}} ({{this.patient_code}}) - {{this.age}} yosh
+                </option>
+                {{/each}}
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Analiz turi <span class="text-danger">*</span></label>
+              <select name="type" id="analysisType" class="form-select" required>
+                <option value="">Tanlang...</option>
+                <option value="blood">🩸 Qon tahlili</option>
+                <option value="urine">🧪 Siydik tahlili</option>
+                <option value="stool">🔬 Najas tahlili</option>
+                <option value="other">📋 Boshqa</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Analiz nomi <span class="text-danger">*</span></label>
+              <input type="text" name="name" id="analysisName" class="form-control" required
+                     placeholder="Masalan: Umumiy qon tahlili">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Analiz sanasi</label>
+              <input type="date" name="analysis_date" class="form-control" value="{{today}}">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Xulosa</label>
+              <textarea name="conclusion" class="form-control" rows="3" 
+                        placeholder="Umumiy xulosa..."></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Izohlar</label>
+              <textarea name="notes" class="form-control" rows="2" 
+                        placeholder="Qo'shimcha izohlar..."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {{!-- Natijalar --}}
+      <div class="col-md-8">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">Analiz natijalari</h6>
+            <button type="button" class="btn btn-sm btn-success" id="addParameter">
+              <i class="fas fa-plus me-1"></i>Parametr qo'shish
+            </button>
+          </div>
+          <div class="card-body">
+            {{!-- Tayyor shablonlar --}}
+            <div class="mb-3">
+              <label class="form-label">Tayyor shablon yuklash:</label>
+              <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="loadTemplate('blood_general')">
+                  Umumiy qon
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="loadTemplate('blood_biochem')">
+                  Biokimyo
+                </button>
+                <button type="button" class="btn btn-outline-warning btn-sm" onclick="loadTemplate('urine_general')">
+                  Umumiy siydik
+                </button>
+                <button type="button" class="btn btn-outline-info btn-sm" onclick="loadTemplate('stool_general')">
+                  Najas tahlili
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table" id="parametersTable">
+                <thead>
+                  <tr>
+                    <th style="width: 25%">Parametr</th>
+                    <th style="width: 15%">Natija</th>
+                    <th style="width: 15%">Birlik</th>
+                    <th style="width: 20%">Normal qiymat</th>
+                    <th style="width: 15%">Holat</th>
+                    <th style="width: 10%"></th>
+                  </tr>
+                </thead>
+                <tbody id="parametersBody">
+                  {{!-- JS orqali qo'shiladi --}}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="text-center py-3" id="emptyMessage">
+              <p class="text-muted mb-0">Parametrlarni qo'shish uchun yuqoridagi shablonlardan birini tanlang yoki "Parametr qo'shish" tugmasini bosing</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <button type="submit" class="btn btn-primary btn-lg">
+            <i class="fas fa-save me-2"></i>Saqlash
+          </button>
+          <a href="/doctor/analyses" class="btn btn-outline-secondary btn-lg ms-2">Bekor qilish</a>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+// Parametr qatorini qo'shish
+function addParameterRow(parameter = '', value = '', unit = '', normalRange = '', status = 'normal') {
+  const tbody = document.getElementById('parametersBody');
+  const row = document.createElement('tr');
+  row.innerHTML = `
+    <td><input type="text" name="parameters[]" class="form-control form-control-sm" value="${parameter}" placeholder="Parametr nomi"></td>
+    <td><input type="text" name="values[]" class="form-control form-control-sm" value="${value}" placeholder="Natija"></td>
+    <td><input type="text" name="units[]" class="form-control form-control-sm" value="${unit}" placeholder="Birlik"></td>
+    <td><input type="text" name="normalRanges[]" class="form-control form-control-sm" value="${normalRange}" placeholder="Normal qiymat"></td>
+    <td>
+      <select name="statuses[]" class="form-select form-select-sm">
+        <option value="normal" ${status === 'normal' ? 'selected' : ''}>✅ Normal</option>
+        <option value="low" ${status === 'low' ? 'selected' : ''}>⬇️ Past</option>
+        <option value="high" ${status === 'high' ? 'selected' : ''}>⬆️ Yuqori</option>
+        <option value="abnormal" ${status === 'abnormal' ? 'selected' : ''}>⚠️ Anomal</option>
+      </select>
+    </td>
+    <td>
+      <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove(); checkEmpty()">
+        <i class="fas fa-times"></i>
+      </button>
+    </td>
+  `;
+  tbody.appendChild(row);
+  checkEmpty();
+}
+
+// Bo'sh xabarni tekshirish
+function checkEmpty() {
+  const tbody = document.getElementById('parametersBody');
+  const emptyMsg = document.getElementById('emptyMessage');
+  emptyMsg.style.display = tbody.children.length === 0 ? 'block' : 'none';
+}
+
+// Tayyor shablonlar
+const templates = {
+  blood_general: {
+    name: 'Umumiy qon tahlili',
+    type: 'blood',
+    params: [
+      ['Gemoglobin (Hb)', '', 'g/l', '120-160'],
+      ['Eritrotsitlar (RBC)', '', '10¹²/l', '3.8-5.5'],
+      ['Leykotsitlar (WBC)', '', '10⁹/l', '4.0-9.0'],
+      ['Trombotsitlar (PLT)', '', '10⁹/l', '150-400'],
+      ['Gematokrit (Ht)', '', '%', '36-48'],
+      ['EChT', '', 'mm/soat', '2-15'],
+      ['Rangli ko\'rsatkich', '', '', '0.85-1.05']
+    ]
+  },
+  blood_biochem: {
+    name: 'Biokimyoviy qon tahlili',
+    type: 'blood',
+    params: [
+      ['Umumiy oqsil', '', 'g/l', '65-85'],
+      ['Albumin', '', 'g/l', '35-50'],
+      ['Bilirubin (umumiy)', '', 'mkmol/l', '3.4-20.5'],
+      ['ALT', '', 'U/l', '0-40'],
+      ['AST', '', 'U/l', '0-40'],
+      ['Kreatinin', '', 'mkmol/l', '44-106'],
+      ['Mochevina', '', 'mmol/l', '2.5-8.3'],
+      ['Glyukoza', '', 'mmol/l', '3.9-6.1'],
+      ['Xolesterin', '', 'mmol/l', '3.6-5.2']
+    ]
+  },
+  urine_general: {
+    name: 'Umumiy siydik tahlili',
+    type: 'urine',
+    params: [
+      ['Rang', '', '', 'Somon sariq'],
+      ['Tiniqlik', '', '', 'Tiniq'],
+      ['pH', '', '', '5.0-7.0'],
+      ['Solishtirma og\'irlik', '', '', '1.010-1.025'],
+      ['Oqsil', '', 'g/l', 'Yo\'q'],
+      ['Glyukoza', '', 'mmol/l', 'Yo\'q'],
+      ['Leykotsitlar', '', 'ko\'ruv maydonida', '0-5'],
+      ['Eritrotsitlar', '', 'ko\'ruv maydonida', '0-2'],
+      ['Epiteliy', '', 'ko\'ruv maydonida', '0-5']
+    ]
+  },
+  stool_general: {
+    name: 'Najas tahlili (koprogramma)',
+    type: 'stool',
+    params: [
+      ['Rang', '', '', 'Jigarrang'],
+      ['Konsistensiya', '', '', 'Shakllangan'],
+      ['Shilliq', '', '', 'Yo\'q'],
+      ['Qon', '', '', 'Yo\'q'],
+      ['Hazm bo\'lmagan oziq', '', '', 'Oz miqdorda'],
+      ['Muskul tolalari', '', '', 'Yo\'q'],
+      ['Yog\' tomchilari', '', '', 'Yo\'q'],
+      ['Kraxmal', '', '', 'Yo\'q'],
+      ['Leykotsitlar', '', 'ko\'ruv maydonida', '0-5'],
+      ['Parazit tuxumlari', '', '', 'Topilmadi']
+    ]
+  }
+};
+
+// Shablonni yuklash
+function loadTemplate(templateName) {
+  const template = templates[templateName];
+  if (!template) return;
+
+  // Turni va nomni sozlash
+  document.getElementById('analysisType').value = template.type;
+  document.getElementById('analysisName').value = template.name;
+
+  // Eski parametrlarni tozalash
+  document.getElementById('parametersBody').innerHTML = '';
+
+  // Yangi parametrlarni qo'shish
+  template.params.forEach(p => {
+    addParameterRow(p[0], p[1], p[2], p[3], 'normal');
+  });
+}
+
+// Parametr qo'shish tugmasi
+document.getElementById('addParameter').addEventListener('click', () => addParameterRow());
+
+// Sahifa yuklanganda
+document.addEventListener('DOMContentLoaded', checkEmpty);
+</script>

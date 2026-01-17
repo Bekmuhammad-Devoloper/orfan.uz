@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORFAN.UZ - Real-time Statistika</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeInDown 1s ease;
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5, #00d2ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes shine {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.7);
+            font-weight: 300;
+        }
+
+        .author-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 20px;
+            border-radius: 50px;
+            margin-top: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .author-badge i {
+            color: #00d2ff;
+        }
+
+        /* Live indicator */
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease 0.3s both;
+        }
+
+        .live-dot {
+            width: 12px;
+            height: 12px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 20px #00ff88;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        .live-text {
+            font-size: 0.9rem;
+            color: #00ff88;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        /* Uptime Section */
+        .uptime-section {
+            background: linear-gradient(135deg, rgba(0,210,255,0.1), rgba(58,123,213,0.1));
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(0,210,255,0.3);
+            text-align: center;
+            animation: fadeInUp 1s ease 0.4s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .uptime-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0,210,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .uptime-title {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .uptime-display {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .uptime-item {
+            text-align: center;
+        }
+
+        .uptime-value {
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(180deg, #fff 0%, #00d2ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+        }
+
+        .uptime-label {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        .uptime-separator {
+            font-size: 3rem;
+            color: rgba(255,255,255,0.2);
+            align-self: center;
+        }
+
+        .start-date {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.5);
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        .start-date i {
+            margin-right: 8px;
+            color: #00d2ff;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 24px;
+            padding: 35px;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: fadeInUp 1s ease both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.5s; }
+        .stat-card:nth-child(2) { animation-delay: 0.6s; }
+        .stat-card:nth-child(3) { animation-delay: 0.7s; }
+        .stat-card:nth-child(4) { animation-delay: 0.8s; }
+
+        .stat-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: rgba(0,210,255,0.5);
+            box-shadow: 0 25px 50px rgba(0,210,255,0.2);
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .stat-card:hover::after {
+            opacity: 1;
+        }
+
+        .stat-card.doctors { --accent-color: #00d2ff; }
+        .stat-card.patients { --accent-color: #00ff88; }
+        .stat-card.admins { --accent-color: #ff6b6b; }
+        .stat-card.website { --accent-color: #a855f7; }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .doctors .stat-icon {
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            box-shadow: 0 10px 30px rgba(0,210,255,0.3);
+        }
+
+        .patients .stat-icon {
+            background: linear-gradient(135deg, #00ff88, #00b894);
+            box-shadow: 0 10px 30px rgba(0,255,136,0.3);
+        }
+
+        .admins .stat-icon {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            box-shadow: 0 10px 30px rgba(255,107,107,0.3);
+        }
+
+        .website .stat-icon {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            box-shadow: 0 10px 30px rgba(168,85,247,0.3);
+        }
+
+        .stat-title {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-main-value {
+            font-size: 4.5rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 20px;
+        }
+
+        .doctors .stat-main-value { color: #00d2ff; }
+        .patients .stat-main-value { color: #00ff88; }
+        .admins .stat-main-value { color: #ff6b6b; }
+        .website .stat-main-value { color: #a855f7; }
+
+        .stat-details {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-detail {
+            background: rgba(255,255,255,0.05);
+            padding: 12px 18px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-detail-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        .approved .stat-detail-icon { background: rgba(0,255,136,0.2); color: #00ff88; }
+        .pending .stat-detail-icon { background: rgba(255,193,7,0.2); color: #ffc107; }
+        .male .stat-detail-icon { background: rgba(0,210,255,0.2); color: #00d2ff; }
+        .female .stat-detail-icon { background: rgba(255,105,180,0.2); color: #ff69b4; }
+        .version .stat-detail-icon { background: rgba(168,85,247,0.2); color: #a855f7; }
+        .users .stat-detail-icon { background: rgba(34,197,94,0.2); color: #22c55e; }
+
+        .stat-detail a:hover, a.stat-detail:hover {
+            transform: translateX(5px);
+            background: rgba(255,255,255,0.1) !important;
+        }
+
+        .stat-detail-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .stat-detail-label {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+        }
+
+        /* Purpose Section */
+        .purpose-section {
+            background: rgba(255,255,255,0.03);
+            border-radius: 24px;
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            animation: fadeInUp 1s ease 0.8s both;
+        }
+
+        .purpose-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #00d2ff;
+        }
+
+        .purpose-text {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.7);
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            animation: fadeIn 1s ease 1s both;
+        }
+
+        .last-update {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .last-update i {
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top-color: #00d2ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-text {
+            margin-top: 20px;
+            color: rgba(255,255,255,0.6);
+        }
+
+        /* Error State */
+        .error {
+            text-align: center;
+            padding: 60px;
+            color: #ff6b6b;
+        }
+
+        .error i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .logo { font-size: 2.5rem; }
+            .uptime-value { font-size: 2.5rem; }
+            .uptime-display { gap: 15px; }
+            .uptime-separator { display: none; }
+            .stat-main-value { font-size: 3rem; }
+            .stat-card { padding: 25px; }
+        }
+
+        /* Number animation */
+        .count-up {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <div class="loading">
+            <div class="loading-spinner"></div>
+            <p class="loading-text">Ma'lumotlar yuklanmoqda...</p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api/statics/bekmuhammad';
+        const UPDATE_INTERVAL = 10000; // 10 soniyada yangilanadi
+        let isFirstLoad = true;
+
+        // Ma'lumotlarni olish
+        async function fetchStats() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                if (data.success) {
+                    if (isFirstLoad) {
+                        renderDashboard(data);
+                        isFirstLoad = false;
+                    } else {
+                        updateStats(data);
+                    }
+                } else {
+                    if (isFirstLoad) showError('Ma\'lumotlarni olishda xatolik');
+                }
+            } catch (error) {
+                if (isFirstLoad) showError('Server bilan bog\'lanishda xatolik');
+                console.error(error);
+            }
+        }
+
+        // Faqat raqamlarni yangilash (refresh yo'q)
+        function updateStats(data) {
+            const { statistics, timestamp, uptime } = data;
+            
+            // Uptime yangilash
+            const uptimeYears = document.getElementById('uptime-years');
+            const uptimeMonths = document.getElementById('uptime-months');
+            const uptimeDays = document.getElementById('uptime-days');
+            
+            if (uptimeYears) uptimeYears.textContent = uptime.running_years;
+            if (uptimeMonths) uptimeMonths.textContent = uptime.running_months % 12;
+            if (uptimeDays) uptimeDays.textContent = uptime.running_days % 30;
+            
+            // Doktorlar yangilash
+            const doctorsTotal = document.getElementById('doctors-total');
+            const doctorsApproved = document.getElementById('doctors-approved');
+            const doctorsPending = document.getElementById('doctors-pending');
+            
+            if (doctorsTotal) doctorsTotal.textContent = statistics.doctors.total;
+            if (doctorsApproved) doctorsApproved.textContent = statistics.doctors.approved;
+            if (doctorsPending) doctorsPending.textContent = statistics.doctors.pending;
+            
+            // Bemorlar yangilash
+            const patientsTotal = document.getElementById('patients-total');
+            const patientsMale = document.getElementById('patients-male');
+            const patientsFemale = document.getElementById('patients-female');
+            
+            if (patientsTotal) patientsTotal.textContent = statistics.patients.total;
+            if (patientsMale) patientsMale.textContent = statistics.patients.male;
+            if (patientsFemale) patientsFemale.textContent = statistics.patients.female;
+            
+            // Adminlar yangilash
+            const adminsTotal = document.getElementById('admins-total');
+            const usersTotal = document.getElementById('users-total');
+            
+            if (adminsTotal) adminsTotal.textContent = statistics.admins;
+            if (usersTotal) usersTotal.textContent = statistics.total_users;
+            
+            // Oxirgi yangilanish vaqti
+            const lastUpdate = document.getElementById('lastUpdate');
+            if (lastUpdate) lastUpdate.textContent = formatTime(timestamp);
+        }
+
+        // Dashboardni render qilish (faqat birinchi marta)
+        function renderDashboard(data) {
+            const { project, uptime, statistics, timestamp } = data;
+            
+            document.getElementById('app').innerHTML = `
+                <!-- Header -->
+                <header class="header">
+                    <h1 class="logo">${project.name}</h1>
+                    <p class="subtitle">${project.description}</p>
+                    <div class="author-badge">
+                        <i class="fas fa-code"></i>
+                        <span>Developed by <strong>${project.author}</strong></span>
+                    </div>
+                </header>
+
+                <!-- Live Indicator -->
+                <div class="live-indicator">
+                    <div class="live-dot"></div>
+                    <span class="live-text">Real-time statistika</span>
+                </div>
+
+                <!-- Uptime Section -->
+                <section class="uptime-section">
+                    <h2 class="uptime-title"><i class="fas fa-clock"></i> Loyiha ishlash muddati</h2>
+                    <div class="uptime-display">
+                        <div class="uptime-item">
+                            <div class="uptime-value" id="uptime-years">${uptime.running_years}</div>
+                            <div class="uptime-label">Yil</div>
+                        </div>
+                        <div class="uptime-separator">:</div>
+                        <div class="uptime-item">
+                            <div class="uptime-value" id="uptime-months">${uptime.running_months % 12}</div>
+                            <div class="uptime-label">Oy</div>
+                        </div>
+                        <div class="uptime-separator">:</div>
+                        <div class="uptime-item">
+                            <div class="uptime-value" id="uptime-days">${uptime.running_days % 30}</div>
+                            <div class="uptime-label">Kun</div>
+                        </div>
+                    </div>
+                    <div class="start-date">
+                        <i class="fas fa-calendar-alt"></i>
+                        Loyiha boshlangan sana: <strong>${formatDate(uptime.start_date)}</strong>
+                    </div>
+                </section>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <!-- Doctors Card -->
+                    <div class="stat-card doctors">
+                        <div class="stat-header">
+                            <div class="stat-icon">
+                                <i class="fas fa-user-md"></i>
+                            </div>
+                            <div class="stat-title">Shifokorlar</div>
+                        </div>
+                        <div class="stat-main-value" id="doctors-total">${statistics.doctors.total}</div>
+                        <div class="stat-details">
+                            <div class="stat-detail approved">
+                                <div class="stat-detail-icon">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <div>
+                                    <div class="stat-detail-value" id="doctors-approved">${statistics.doctors.approved}</div>
+                                    <div class="stat-detail-label">Tasdiqlangan</div>
+                                </div>
+                            </div>
+                            <div class="stat-detail pending">
+                                <div class="stat-detail-icon">
+                                    <i class="fas fa-hourglass-half"></i>
+                                </div>
+                                <div>
+                                    <div class="stat-detail-value" id="doctors-pending">${statistics.doctors.pending}</div>
+                                    <div class="stat-detail-label">Kutilmoqda</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Patients Card -->
+                    <div class="stat-card patients">
+                        <div class="stat-header">
+                            <div class="stat-icon">
+                                <i class="fas fa-hospital-user"></i>
+                            </div>
+                            <div class="stat-title">Bemorlar</div>
+                        </div>
+                        <div class="stat-main-value" id="patients-total">${statistics.patients.total}</div>
+                        <div class="stat-details">
+                            <div class="stat-detail male">
+                                <div class="stat-detail-icon">
+                                    <i class="fas fa-mars"></i>
+                                </div>
+                                <div>
+                                    <div class="stat-detail-value" id="patients-male">${statistics.patients.male}</div>
+                                    <div class="stat-detail-label">Erkak</div>
+                                </div>
+                            </div>
+                            <div class="stat-detail female">
+                                <div class="stat-detail-icon">
+                                    <i class="fas fa-venus"></i>
+                                </div>
+                                <div>
+                                    <div class="stat-detail-value" id="patients-female">${statistics.patients.female}</div>
+                                    <div class="stat-detail-label">Ayol</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admins Card -->
+                    <div class="stat-card admins">
+                        <div class="stat-header">
+                            <div class="stat-icon">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <div class="stat-title">Administratorlar</div>
+                        </div>
+                        <div class="stat-main-value" id="admins-total">${statistics.admins}</div>
+                        <div class="stat-details">
+                            <div class="stat-detail approved">
+                                <div class="stat-detail-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div>
+                                    <div class="stat-detail-value" id="users-total">${statistics.total_users}</div>
+                                    <div class="stat-detail-label">Jami foydalanuvchilar</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Developer Card -->
+                    <div class="stat-card website">
+                        <div class="stat-header">
+                            <div class="stat-icon">
+                                <i class="fas fa-laptop-code"></i>
+                            </div>
+                            <div class="stat-title">Dasturchi</div>
+                        </div>
+                        <div class="stat-main-value" style="font-size: 1.8rem;">Bekmuhammad</div>
+                        <div class="stat-details" style="flex-direction: column; gap: 12px;">
+                            <a href="https://github.com/Bekmuhammad-Devoloper" target="_blank" class="stat-detail version" style="text-decoration: none; cursor: pointer; transition: transform 0.2s;">
+                                <div class="stat-detail-icon">
+                                    <i class="fab fa-github"></i>
+                                </div>
+                                <div>
+                                    <div class="stat-detail-value" style="font-size: 1rem;">GitHub</div>
+                                    <div class="stat-detail-label">Bekmuhammad-Devoloper</div>
+                                </div>
+                            </a>
+                            <a href="https://t.me/Khamidov_online" target="_blank" class="stat-detail users" style="text-decoration: none; cursor: pointer; transition: transform 0.2s;">
+                                <div class="stat-detail-icon" style="background: rgba(0,136,204,0.2); color: #0088cc;">
+                                    <i class="fab fa-telegram"></i>
+                                </div>
+                                <div>
+                                    <div class="stat-detail-value" style="font-size: 1rem;">Telegram</div>
+                                    <div class="stat-detail-label">@Khamidov_online</div>
+                                </div>
+                            </a>
+                            <a href="https://bekmuhammad.uz" target="_blank" class="stat-detail" style="text-decoration: none; cursor: pointer; transition: transform 0.2s; background: rgba(255,255,255,0.05); padding: 12px 18px; border-radius: 12px;">
+                                <div class="stat-detail-icon" style="background: rgba(255,165,0,0.2); color: #ffa500;">
+                                    <i class="fas fa-briefcase"></i>
+                                </div>
+                                <div>
+                                    <div class="stat-detail-value" style="font-size: 1rem;">Portfolio</div>
+                                    <div class="stat-detail-label">bekmuhammad.uz</div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Purpose Section -->
+                <section class="purpose-section">
+                    <h3 class="purpose-title"><i class="fas fa-bullseye"></i> Loyiha maqsadi</h3>
+                    <p class="purpose-text">${project.purpose}</p>
+                </section>
+
+                <!-- Footer -->
+                <footer class="footer">
+                    <p class="last-update">
+                        <i class="fas fa-sync-alt"></i>
+                        Oxirgi yangilanish: <span id="lastUpdate">${formatTime(timestamp)}</span>
+                    </p>
+                </footer>
+            `;
+        }
+
+        // Xatolik ko'rsatish
+        function showError(message) {
+            document.getElementById('app').innerHTML = `
+                <div class="error">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h2>Xatolik</h2>
+                    <p>${message}</p>
+                    <p style="margin-top: 20px; color: rgba(255,255,255,0.5);">Sahifa 5 soniyada qayta yuklanadi...</p>
+                </div>
+            `;
+        }
+
+        // Sanani formatlash
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const months = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 
+                           'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
+            return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+        }
+
+        // Vaqtni formatlash
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('uz-UZ', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        // Dastlabki yuklash
+        fetchStats();
+
+        // Har 10 soniyada faqat raqamlarni yangilash
+        setInterval(fetchStats, UPDATE_INTERVAL);
+    </script>
+</body>
+</html>

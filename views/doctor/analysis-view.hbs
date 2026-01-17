@@ -1,0 +1,146 @@
+{{!-- Analiz ko'rish --}}
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+          {{#if (eq analysis.type "blood")}}<span class="text-danger">🩸</span>{{/if}}
+          {{#if (eq analysis.type "urine")}}<span class="text-warning">🧪</span>{{/if}}
+          {{#if (eq analysis.type "stool")}}<span class="text-info">🔬</span>{{/if}}
+          {{#if (eq analysis.type "other")}}<span class="text-secondary">📋</span>{{/if}}
+          {{analysis.name}}
+        </h4>
+        <a href="/doctor/analyses" class="btn btn-outline-secondary">
+          <i class="fas fa-arrow-left me-1"></i>Orqaga
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    {{!-- Asosiy ma'lumotlar --}}
+    <div class="col-md-4">
+      <div class="card mb-4">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Ma'lumotlar</h6>
+        </div>
+        <div class="card-body">
+          <table class="table table-borderless mb-0">
+            <tr>
+              <td class="text-muted">Bemor:</td>
+              <td>
+                <a href="/doctor/patients/{{analysis.patient._id}}">
+                  <strong>{{analysis.patient.name}}</strong>
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <td class="text-muted">Kod:</td>
+              <td>{{analysis.patient.patient_code}}</td>
+            </tr>
+            <tr>
+              <td class="text-muted">Analiz turi:</td>
+              <td>
+                {{#if (eq analysis.type "blood")}}<span class="badge bg-danger">Qon tahlili</span>{{/if}}
+                {{#if (eq analysis.type "urine")}}<span class="badge bg-warning">Siydik tahlili</span>{{/if}}
+                {{#if (eq analysis.type "stool")}}<span class="badge bg-info">Najas tahlili</span>{{/if}}
+                {{#if (eq analysis.type "other")}}<span class="badge bg-secondary">Boshqa</span>{{/if}}
+              </td>
+            </tr>
+            <tr>
+              <td class="text-muted">Sana:</td>
+              <td>{{formatDate analysis.analysis_date}}</td>
+            </tr>
+            <tr>
+              <td class="text-muted">Shifokor:</td>
+              <td>{{analysis.doctor.name}}</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      {{#if analysis.conclusion}}
+      <div class="card mb-4">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="fas fa-clipboard-check me-2"></i>Xulosa</h6>
+        </div>
+        <div class="card-body">
+          <p class="mb-0">{{analysis.conclusion}}</p>
+        </div>
+      </div>
+      {{/if}}
+
+      {{#if analysis.notes}}
+      <div class="card">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="fas fa-sticky-note me-2"></i>Izohlar</h6>
+        </div>
+        <div class="card-body">
+          <p class="mb-0 text-muted">{{analysis.notes}}</p>
+        </div>
+      </div>
+      {{/if}}
+    </div>
+
+    {{!-- Natijalar --}}
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="fas fa-list-alt me-2"></i>Natijalar</h6>
+        </div>
+        <div class="card-body">
+          {{#if analysis.results.length}}
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Parametr</th>
+                  <th>Natija</th>
+                  <th>Birlik</th>
+                  <th>Normal qiymat</th>
+                  <th>Holat</th>
+                </tr>
+              </thead>
+              <tbody>
+                {{#each analysis.results}}
+                <tr class="{{#if (eq this.status 'low')}}table-info{{/if}}{{#if (eq this.status 'high')}}table-warning{{/if}}{{#if (eq this.status 'abnormal')}}table-danger{{/if}}">
+                  <td><strong>{{this.parameter}}</strong></td>
+                  <td>{{this.value}}</td>
+                  <td class="text-muted">{{this.unit}}</td>
+                  <td class="text-muted">{{this.normalRange}}</td>
+                  <td>
+                    {{#if (eq this.status 'normal')}}<span class="badge bg-success">✅ Normal</span>{{/if}}
+                    {{#if (eq this.status 'low')}}<span class="badge bg-info">⬇️ Past</span>{{/if}}
+                    {{#if (eq this.status 'high')}}<span class="badge bg-warning">⬆️ Yuqori</span>{{/if}}
+                    {{#if (eq this.status 'abnormal')}}<span class="badge bg-danger">⚠️ Anomal</span>{{/if}}
+                  </td>
+                </tr>
+                {{/each}}
+              </tbody>
+            </table>
+          </div>
+          {{else}}
+          <p class="text-muted text-center mb-0">Natijalar kiritilmagan</p>
+          {{/if}}
+        </div>
+      </div>
+
+      {{!-- Chop etish tugmasi --}}
+      <div class="mt-4">
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()">
+          <i class="fas fa-print me-2"></i>Chop etish
+        </button>
+        <a href="/doctor/patients/{{analysis.patient._id}}" class="btn btn-outline-secondary ms-2">
+          <i class="fas fa-user me-2"></i>Bemor profili
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@media print {
+  .btn, .card-header h6 i, nav, .sidebar { display: none !important; }
+  .card { border: 1px solid #ddd !important; }
+}
+</style>
