@@ -43,50 +43,30 @@ router.get('/doctor/login', ensureGuest, (req, res) => {
 });
 
 router.post('/doctor/login', loginLimiter, async (req, res, next) => {
-  try {
-    const { phone, password } = req.body;
-    
-    // Foydalanuvchini topish (+ belgisi va bo'shliqlarni olib tashlash)
-    const cleanPhone = phone.replace(/[\s+]/g, '');
-    const user = await User.findOne({ phone: cleanPhone });
-    
+  passport.authenticate('local', (err, user, info) => {
+    if (err) return next(err);
     if (!user) {
-      req.flash('error_msg', 'Telefon raqam yoki parol noto\'g\'ri');
+      req.flash('error_msg', info ? info.message : "Telefon raqam yoki parol noto'g'ri");
       return res.redirect('/auth/doctor/login');
     }
-    
-    // Parolni tekshirish
-    const isMatch = await user.matchPassword(password);
-    if (!isMatch) {
-      req.flash('error_msg', 'Telefon raqam yoki parol noto\'g\'ri');
-      return res.redirect('/auth/doctor/login');
-    }
-    
-    // Rol tekshirish
     if (user.role !== 'doctor') {
       req.flash('error_msg', 'Bu sahifa faqat shifokorlar uchun');
       return res.redirect('/auth/doctor/login');
     }
-    
-    // Tasdiqlanmagan bo'lsa - login qilmasdan pending sahifasini ko'rsatish
     if (!user.is_approved) {
-      return res.render('auth/pending', { 
+      return res.render('auth/pending', {
         layout: 'auth',
         user: { name: user.name }
       });
     }
-    
-    // Tasdiqlangan - login qilish
     req.logIn(user, (err) => {
-      if (err) return next(err);
+      if (err) {
+        console.error('Login error:', err);
+        return next(err);
+      }
       return res.redirect('/doctor');
     });
-    
-  } catch (err) {
-    console.error(err);
-    req.flash('error_msg', 'Xatolik yuz berdi');
-    res.redirect('/auth/doctor/login');
-  }
+  })(req, res, next);
 });
 
 // ==================== DOCTOR REGISTER ====================
