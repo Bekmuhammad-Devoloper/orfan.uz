@@ -216,5 +216,65 @@ module.exports = {
       'other': '📋'
     };
     return icons[type] || '📋';
+  },
+
+  // Bemor rangi uchun badge class
+  getPatientColorClass: function(color) {
+    const classes = {
+      'yellow': 'bg-warning text-dark',
+      'green': 'bg-success',
+      'pink': 'bg-pink',
+      'red': 'bg-danger',
+      'dark_green': 'bg-dark-green'
+    };
+    return classes[color] || '';
+  },
+
+  // Bemor rangi uchun emoji
+  getPatientColorEmoji: function(color) {
+    const emojis = {
+      'yellow': '🟡',
+      'green': '🟢',
+      'pink': '🩷',
+      'red': '🔴',
+      'dark_green': '🌲'
+    };
+    return emojis[color] || '';
+  },
+
+  // Bemor rangi uchun nom
+  getPatientColorName: function(color) {
+    const names = {
+      'yellow': 'Sariq',
+      'green': 'Yashil',
+      'pink': 'Pushti',
+      'red': 'Qizil',
+      'dark_green': "To'q yashil"
+    };
+    return names[color] || '';
+  },
+
+  // Bemor rangi uchun style (jadval qatorlari uchun)
+  getPatientColorStyle: function(color) {
+    const styles = {
+      'yellow': 'background-color: #fff3cd !important; --bs-table-bg: #fff3cd !important; --bs-table-accent-bg: #fff3cd !important;',
+      'green': 'background-color: #d1e7dd !important; --bs-table-bg: #d1e7dd !important; --bs-table-accent-bg: #d1e7dd !important;',
+      'pink': 'background-color: #ffcce0 !important; --bs-table-bg: #ffcce0 !important; --bs-table-accent-bg: #ffcce0 !important;',
+      'red': 'background-color: #f8d7da !important; --bs-table-bg: #f8d7da !important; --bs-table-accent-bg: #f8d7da !important;',
+      'dark_green': 'background-color: #c3e6cb !important; --bs-table-bg: #c3e6cb !important; --bs-table-accent-bg: #c3e6cb !important;'
+    };
+    return styles[color] || '';
+  },
+
+  // Bemor rangi uchun header (profil kartasi uchun)
+  getPatientHeaderColor: function(color) {
+    const styles = {
+      'yellow': 'background-color: #ffc107 !important;',
+      'green': 'background-color: #198754 !important;',
+      'pink': 'background-color: #e91e8c !important;',
+      'red': 'background-color: #dc3545 !important;',
+      'dark_green': 'background-color: #0d5c2b !important;'
+    };
+    return styles[color] || 'background-color: #0d6efd;';
   }
 };

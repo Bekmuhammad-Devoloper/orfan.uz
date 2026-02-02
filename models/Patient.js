@@ -94,6 +94,11 @@ const PatientSchema = new mongoose.Schema({
     type: Date,
     default: null
   },
+  color: {
+    type: String,
+    enum: ['yellow', 'green', 'pink', 'red', 'dark_green', ''],
+    default: ''
+  },
   patient_add_date: {
     type: Date,
     default: Date.now

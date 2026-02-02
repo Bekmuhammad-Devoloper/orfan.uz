@@ -275,13 +275,18 @@ router.get('/patients/edit/:id', ensureAuthenticated, ensureAdmin, async (req, r
 router.post('/patients/edit/:id', ensureAuthenticated, ensureAdmin, async (req, res) => {
   try {
     const updateData = {};
-    const allowedFields = ['name', 'card_number', 'sex', 'region', 'district', 'birthday', 'age', 'child_pnfl', 'mother_name', 'mother_id_number', 'mother_work_place', 'father_name', 'father_id_number', 'father_work_place', 'full_address', 'phone_number', 'second_number'];
+    const allowedFields = ['name', 'card_number', 'sex', 'region', 'district', 'birthday', 'age', 'child_pnfl', 'mother_name', 'mother_id_number', 'mother_work_place', 'father_name', 'father_id_number', 'father_work_place', 'full_address', 'phone_number', 'second_number', 'color'];
     allowedFields.forEach(field => {
       if (req.body[field] !== undefined) updateData[field] = sanitize(req.body[field]);
     });
     if (updateData.birthday) updateData.birthday = new Date(updateData.birthday);
     if (updateData.age) updateData.age = parseInt(updateData.age);
     updateData.related_marriage = req.body.related_marriage === 'on';
+    // Rang uchun validatsiya
+    const allowedColors = ['yellow', 'green', 'pink', 'red', 'dark_green', ''];
+    if (updateData.color && !allowedColors.includes(updateData.color)) {
+      updateData.color = '';
+    }
     if (updateData.child_pnfl && !/^\d{14}$/.test(updateData.child_pnfl)) {
       req.flash('error_msg', 'PNFL 14 ta raqamdan iborat bo\'lishi kerak');
       return res.redirect(`/admin/patients/edit/${req.params.id}`);

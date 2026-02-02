@@ -136,6 +136,17 @@
                                 id="related_marriage" {{#if patient.related_marriage}}checked{{/if}}>
                             <label class="form-check-label" for="related_marriage">Qarindoshlar nikohimi?</label>
                         </div>
+                        <div class="mb-3 mt-3">
+                            <label class="form-label">Bemor rangi</label>
+                            <select name="color" class="form-select">
+                                <option value="" {{selected patient.color "" }}>Rang tanlanmagan</option>
+                                <option value="yellow" {{selected patient.color "yellow" }}>🟡 Sariq</option>
+                                <option value="green" {{selected patient.color "green" }}>🟢 Yashil</option>
+                                <option value="pink" {{selected patient.color "pink" }}>🩷 Pushti</option>
+                                <option value="red" {{selected patient.color "red" }}>🔴 Qizil</option>
+                                <option value="dark_green" {{selected patient.color "dark_green" }}>🌲 To'q yashil</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 

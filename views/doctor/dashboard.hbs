@@ -27,7 +27,7 @@
 
     {{#if patient}}
     <div class="data-card mb-4 animate-fade-in">
-        <div class="card-header bg-primary text-white" style="border-radius: 20px 20px 0 0;">
+        <div class="card-header text-white" style="border-radius: 20px 20px 0 0; {{#if patient.color}}{{getPatientHeaderColor patient.color}}{{else}}background-color: #0d6efd;{{/if}}">
             <h5 class="text-white m-0">
                 <i class="bi bi-person-fill me-2"></i>
                 {{patient.name}} <span class="badge bg-white text-primary ms-2">{{patient.patient_code}}</span>
@@ -313,6 +313,17 @@
                                 <label class="fw-semibold ms-2 mb-0" for="marriage" style="cursor: pointer;">
                                     <i class="bi bi-heart-fill text-danger me-1"></i>Qarindoshlar nikohimi?
                                 </label>
+                            </div>
+                            <div class="form-floating mt-3">
+                                <select class="form-select" name="color">
+                                    <option value="">Rang tanlanmagan</option>
+                                    <option value="yellow">🟡 Sariq</option>
+                                    <option value="green">🟢 Yashil</option>
+                                    <option value="pink">🩷 Pushti</option>
+                                    <option value="red">🔴 Qizil</option>
+                                    <option value="dark_green">🌲 To'q yashil</option>
+                                </select>
+                                <label>Bemor rangi</label>
                             </div>
                         </div>
                     </div>

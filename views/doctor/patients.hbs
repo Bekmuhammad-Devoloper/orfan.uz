@@ -68,7 +68,7 @@
                     </thead>
                     <tbody>
                         {{#each patients}}
-                        <tr>
+                        <tr class="{{#if this.color}}patient-{{this.color}}{{/if}}">
                             <td><span class="badge bg-primary">{{this.patient_code}}</span></td>
                             {{#if ../user.can_view_patients}}
                             <td class="fw-semibold">{{this.name}}</td>

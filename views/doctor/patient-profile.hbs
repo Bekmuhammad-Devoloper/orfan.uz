@@ -5,8 +5,8 @@
 
     <!-- Bemor ma'lumotlari -->
     <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center"
-            style="border-radius: 12px 12px 0 0;">
+        <div class="card-header text-white d-flex justify-content-between align-items-center"
+            style="border-radius: 12px 12px 0 0; {{#if patient.color}}{{getPatientHeaderColor patient.color}}{{else}}background-color: #0d6efd;{{/if}}">
             <h5 class="m-0 text-white">
                 <i class="bi bi-person-fill me-2"></i>
                 {{#if user.can_view_patients}}{{patient.name}}{{else}}Bemor{{/if}}

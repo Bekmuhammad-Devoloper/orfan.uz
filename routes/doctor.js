@@ -272,7 +272,7 @@ router.post('/patients/add', ensureAuthenticated, ensureDoctor, async (req, res)
       name, card_number, sex, region, district, birthday, age,
       related_marriage, child_pnfl, mother_name, mother_id_number,
       mother_work_place, father_name, father_id_number, father_work_place,
-      full_address, phone_number, second_number
+      full_address, phone_number, second_number, color
     } = req.body;
 
     // PNFL validatsiyasi
@@ -307,7 +307,8 @@ router.post('/patients/add', ensureAuthenticated, ensureDoctor, async (req, res)
       father_work_place: sanitize(father_work_place),
       full_address: sanitize(full_address),
       phone_number: sanitize(phone_number),
-      second_number: sanitize(second_number)
+      second_number: sanitize(second_number),
+      color: color || ''
     });
 
     await newPatient.save();
